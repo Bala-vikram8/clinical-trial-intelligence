@@ -1,0 +1,9 @@
+.git
+frontend/node_modules
+frontend/.next
+__pycache__
+*.pyc
+.pytest_cache
+hf_cache
+pgdata
+.env

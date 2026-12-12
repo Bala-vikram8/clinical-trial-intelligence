@@ -1,0 +1,106 @@
+name: Clinical Trial Intelligence CI/CD
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU PyTorch and package dependencies
+        run: |
+          pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6.0"
+          pip install -e ".[dev]"
+      - name: Formatting and Linting (Ruff)
+        run: ruff check backend tests scripts evaluation
+      - name: Static Type Check (Mypy)
+        run: mypy backend/app --ignore-missing-imports --follow-imports=silent
+      - name: Run Unit Tests
+        env:
+          EMBEDDING_PROVIDER: deterministic_test
+          REQUIRE_EMBEDDING_SERVICE: "false"
+        run: pytest -m unit
+
+  frontend-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  integration-security-eval:
+    runs-on: ubuntu-latest
+    needs: [lint-and-unit]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: clinical_trials
+          POSTGRES_USER: cti_app
+          POSTGRES_PASSWORD: cti_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cti_app -d clinical_trials"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://cti_app:cti_ci_password@localhost:5432/clinical_trials
+      PYTHONPATH: backend
+      EMBEDDING_PROVIDER: deterministic_test
+      REQUIRE_EMBEDDING_SERVICE: "false"
+      JWT_SECRET_KEY: ci-ephemeral-signing-key-32bytes-minimum
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6.0"
+          pip install -e ".[dev]"
+      - name: Run Database Migrations
+        run: alembic -c backend/alembic.ini upgrade head
+      - name: Run Integration, Security, and Incident Reproduction Tests
+        run: pytest -m "integration or security or incident"
+      - name: Run Evaluation Quality Gate (Synthetic Ground Truth Check)
+        run: python scripts/run_ci_gate.py
+
+  container-build-and-smoke:
+    runs-on: ubuntu-latest
+    needs: [frontend-check, integration-security-eval]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Backend and Frontend Containers
+        run: |
+          docker compose build backend frontend
+      - name: Start Stack and Smoke Test Health Endpoints
+        run: |
+          cp .env.example .env
+          docker compose up -d postgres backend frontend
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health/live; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/health/live
+          curl -fsS http://localhost:3000 >/dev/null
+          docker compose down -v
