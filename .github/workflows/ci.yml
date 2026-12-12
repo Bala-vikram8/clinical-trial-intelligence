@@ -64,7 +64,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql+psycopg://cti_app:cti_ci_password@localhost:5432/clinical_trials
-      PYTHONPATH: backend
+      PYTHONPATH: .:backend
       EMBEDDING_PROVIDER: deterministic_test
       REQUIRE_EMBEDDING_SERVICE: "false"
       ENABLE_DEV_AUTH: "true"
@@ -96,9 +96,9 @@ jobs:
       - name: Start Stack and Smoke Test Health & Auth Config Endpoints
         run: |
           cp .env.example .env
-          echo "ENABLE_DEV_AUTH=true" >> .env
+          sed -i 's/^ENABLE_DEV_AUTH=.*/ENABLE_DEV_AUTH=true/' .env
           docker compose up -d postgres backend frontend
-          for i in $(seq 1 30); do
+          for i in $(seq 1 45); do
             if curl -fsS http://localhost:8000/health/live; then
               break
             fi
@@ -106,5 +106,11 @@ jobs:
           done
           curl -fsS http://localhost:8000/health/live
           curl -fsS http://localhost:8000/api/v1/auth/config
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3000 >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
           curl -fsS http://localhost:3000 >/dev/null
           docker compose down -v
