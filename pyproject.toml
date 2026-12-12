@@ -53,11 +53,13 @@ ignore = ["E501", "B008", "B905"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["backend"]
+pythonpath = [".", "backend"]
+asyncio_default_fixture_loop_scope = "function"
 addopts = "-ra --strict-markers"
 markers = [
     "unit: fast isolated unit tests",
     "integration: tests requiring PostgreSQL/pgvector or live API",
     "security: RBAC, injection, and fail-closed security tests",
     "incident: deterministic reproduction tests for mandatory engineering failures",
+    "real_models: integration tests exercising actual MedCPT and Cross-Encoder transformer models",
 ]

@@ -15,12 +15,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Install CPU-only PyTorch >=2.6 (required by transformers v5) first to keep image compact
+# Install locked Python dependencies (CPU PyTorch + pinned transitive lockfile)
+COPY requirements.lock pyproject.toml ./
 RUN pip install --upgrade pip && \
-    pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6.0"
-
-COPY pyproject.toml ./
-RUN mkdir -p backend/app && touch backend/app/__init__.py && pip install -e ".[dev]"
+    pip install --no-cache-dir -r requirements.lock
 
 COPY backend ./backend
 COPY data ./data

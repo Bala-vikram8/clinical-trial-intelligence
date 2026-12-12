@@ -2,7 +2,7 @@ name: Clinical Trial Intelligence CI/CD
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "engineering_remediation"]
   pull_request:
     branches: ["main"]
 
@@ -14,11 +14,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install CPU PyTorch and package dependencies
+      - name: Install locked Python dependencies
         run: |
           pip install --upgrade pip
-          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6.0"
-          pip install -e ".[dev]"
+          pip install -r requirements.lock
       - name: Formatting and Linting (Ruff)
         run: ruff check backend tests scripts evaluation
       - name: Static Type Check (Mypy)
@@ -27,7 +26,8 @@ jobs:
         env:
           EMBEDDING_PROVIDER: deterministic_test
           REQUIRE_EMBEDDING_SERVICE: "false"
-        run: pytest -m unit
+          ENABLE_DEV_AUTH: "true"
+        run: pytest -m unit -v
 
   frontend-check:
     runs-on: ubuntu-latest
@@ -39,6 +39,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
@@ -65,22 +67,22 @@ jobs:
       PYTHONPATH: backend
       EMBEDDING_PROVIDER: deterministic_test
       REQUIRE_EMBEDDING_SERVICE: "false"
+      ENABLE_DEV_AUTH: "true"
       JWT_SECRET_KEY: ci-ephemeral-signing-key-32bytes-minimum
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - name: Install locked Python dependencies
         run: |
           pip install --upgrade pip
-          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6.0"
-          pip install -e ".[dev]"
+          pip install -r requirements.lock
       - name: Run Database Migrations
         run: alembic -c backend/alembic.ini upgrade head
-      - name: Run Integration, Security, and Incident Reproduction Tests
-        run: pytest -m "integration or security or incident"
-      - name: Run Evaluation Quality Gate (Synthetic Ground Truth Check)
+      - name: Run Integration, Security, Incident & Remediation Tests
+        run: pytest -m "integration or security or incident" -v
+      - name: Run Separated CI Evaluation Quality Gate (Configs F & G)
         run: python scripts/run_ci_gate.py
 
   container-build-and-smoke:
@@ -88,12 +90,13 @@ jobs:
     needs: [frontend-check, integration-security-eval]
     steps:
       - uses: actions/checkout@v4
-      - name: Build Backend and Frontend Containers
+      - name: Build Backend and Frontend Containers (Locked Dependencies)
         run: |
           docker compose build backend frontend
-      - name: Start Stack and Smoke Test Health Endpoints
+      - name: Start Stack and Smoke Test Health & Auth Config Endpoints
         run: |
           cp .env.example .env
+          echo "ENABLE_DEV_AUTH=true" >> .env
           docker compose up -d postgres backend frontend
           for i in $(seq 1 30); do
             if curl -fsS http://localhost:8000/health/live; then
@@ -102,5 +105,6 @@ jobs:
             sleep 2
           done
           curl -fsS http://localhost:8000/health/live
+          curl -fsS http://localhost:8000/api/v1/auth/config
           curl -fsS http://localhost:3000 >/dev/null
           docker compose down -v

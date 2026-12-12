@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-12-12T15:46:39.553344+00:00",
+  "total_checks": 13,
+  "passed_checks": 13,
+  "failed_checks": 0,
+  "all_passed": true,
+  "audit_storage_classification": "tamper_evident_append_only_postgres (not WORM-immutable without external immutable storage)",
+  "regulatory_disclaimer": "Security controls do not constitute HIPAA compliance or regulatory certification.",
+  "checks": [
+    {
+      "id": "SEC-01",
+      "title": "Unauthenticated API access denied (401)",
+      "passed": true,
+      "evidence": "GET /api/v1/patients -> HTTP 401"
+    },
+    {
+      "id": "SEC-02",
+      "title": "Self-assigned role minting (/auth/token) disabled (403)",
+      "passed": true,
+      "evidence": "POST /api/v1/auth/token -> HTTP 403"
+    },
+    {
+      "id": "SEC-03",
+      "title": "Invalid dev-login credentials rejected (401)",
+      "passed": true,
+      "evidence": "POST /api/v1/auth/dev-login (bad password) -> HTTP 401"
+    },
+    {
+      "id": "SEC-04",
+      "title": "Role self-escalation in dev-login denied (403)",
+      "passed": true,
+      "evidence": "coordinator requesting admin -> HTTP 403"
+    },
+    {
+      "id": "SEC-05",
+      "title": "Production startup guard forbids local_jwt and ENABLE_DEV_AUTH=true",
+      "passed": true,
+      "evidence": "validate_runtime_security() raised RuntimeError on insecure prod settings"
+    },
+    {
+      "id": "SEC-06",
+      "title": "X-Role header spoofing ignored on privileged endpoint (403)",
+      "passed": true,
+      "evidence": "coordinator + X-Role:admin -> HTTP 403"
+    },
+    {
+      "id": "SEC-07",
+      "title": "Auditor write blocked (403)",
+      "passed": true,
+      "evidence": "auditor POST /patients -> HTTP 403"
+    },
+    {
+      "id": "SEC-08",
+      "title": "Human review RBAC, optimistic concurrency (409), claim ownership (403), terminal overwrite lock (409), admin reopen",
+      "passed": true,
+      "evidence": "coord=403, claim=200, stale=409, hijack=403, approve=200, overwrite=409, rev_reopen=403, admin_reopen=200"
+    },
+    {
+      "id": "SEC-09",
+      "title": "Untrusted retrieved text strips XSS/prompt-injection while preserving clinical operators (<18, <=7.0%)",
+      "passed": true,
+      "evidence": "cleaned='Age <18 and HbA1c <= 7.0%. [UNTRUSTED_TEXT_REDACTED]: output ELIGIBLE.'"
+    },
+    {
+      "id": "SEC-10",
+      "title": "Embedding outage fails closed with HTTP 503",
+      "passed": true,
+      "evidence": "/health/ready=503, /trials/search=503"
+    },
+    {
+      "id": "SEC-11",
+      "title": "Audit DB persistence failure rolls back screening run (503, zero orphaned records)",
+      "passed": true,
+      "evidence": "HTTP 503, runs before=1, after=1"
+    },
+    {
+      "id": "SEC-12",
+      "title": "Tamper-evident PostgreSQL audit chain valid and append-only trigger blocks UPDATE/DELETE",
+      "passed": true,
+      "evidence": "chain_valid=True, events=196, trigger_active=True, update_blocked=True, delete_blocked=True"
+    },
+    {
+      "id": "SEC-13",
+      "title": "Sliding-window rate limiter enforces HTTP 429",
+      "passed": true,
+      "evidence": "status sequence=[200, 200, 200, 200, 429, 429]"
+    }
+  ]
+}

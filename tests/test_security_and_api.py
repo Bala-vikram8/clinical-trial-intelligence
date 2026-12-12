@@ -15,18 +15,25 @@ def test_api_end_to_end_versioning_review_and_audit_chain():
     assert client.get("/health/live").status_code == 200
     assert client.get("/health/ready").status_code == 200
 
-    # Issue tokens via /auth/token
-    t_coord = client.post(
+    # Legacy /auth/token self-assigned role minting MUST be rejected (403)
+    self_assign = client.post(
         "/api/v1/auth/token",
-        json={"subject": "coord.e2e@demo.local", "role": "coordinator"},
+        json={"subject": "attacker@demo.local", "role": "admin"},
+    )
+    assert self_assign.status_code == 403
+
+    # Authenticate server-bound development personas via /auth/dev-login
+    t_coord = client.post(
+        "/api/v1/auth/dev-login",
+        json={"username": "coord.miller@demo.local", "password": "coord-demo-2026!"},
     ).json()["access_token"]
     t_rev = client.post(
-        "/api/v1/auth/token",
-        json={"subject": "rev.e2e@demo.local", "role": "clinician_reviewer"},
+        "/api/v1/auth/dev-login",
+        json={"username": "dr.patel@demo.local", "password": "reviewer-demo-2026!"},
     ).json()["access_token"]
     t_aud = client.post(
-        "/api/v1/auth/token",
-        json={"subject": "aud.e2e@demo.local", "role": "auditor"},
+        "/api/v1/auth/dev-login",
+        json={"username": "audit.jones@demo.local", "password": "auditor-demo-2026!"},
     ).json()["access_token"]
 
     # Auditor cannot create patients (403)

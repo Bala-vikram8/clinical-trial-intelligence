@@ -238,7 +238,11 @@ def test_incident_08_09_10_security_embedding_and_audit_fail_closed():
     forbidden = client.post(
         f"/api/v1/reviews/{target_rev['id']}/decision",
         headers={"Authorization": f"Bearer {coord_tok}"},
-        json={"decision": "APPROVED_FOR_OUTREACH", "reviewer_notes": "Unauthorized attempt"},
+        json={
+            "decision": "APPROVED_FOR_OUTREACH",
+            "reviewer_notes": "Unauthorized attempt",
+            "expected_version": target_rev["version"],
+        },
     )
     assert forbidden.status_code == 403
 

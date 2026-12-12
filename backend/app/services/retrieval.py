@@ -67,6 +67,8 @@ class RetrievedTrialCandidate:
     rrf_score: float | None = None
     rerank_rank: int | None = None
     rerank_score: float | None = None
+    reranker_invoked: bool = False
+    rerank_trigger_reason: str | None = None
 
 
 class HybridTrialRetriever:
@@ -248,7 +250,7 @@ class HybridTrialRetriever:
         *,
         query: str,
         lexical_query: str | None = None,
-        mode: str = "hybrid_rerank",  # bm25 | dense | hybrid_rrf | hybrid_rerank
+        mode: str = "hybrid_adaptive",  # bm25 | dense | hybrid_rrf | hybrid_rerank | hybrid_adaptive
         top_k: int = 10,
         status_filter: str | None = None,
         condition_filter: str | None = None,
@@ -261,7 +263,7 @@ class HybridTrialRetriever:
         bm25_hits: dict[str, tuple[int, float, dict[str, Any]]] = {}
         dense_hits: dict[str, tuple[int, float, dict[str, Any]]] = {}
 
-        if mode in {"bm25", "hybrid_rrf", "hybrid_rerank"}:
+        if mode in {"bm25", "hybrid_rrf", "hybrid_rerank", "hybrid_adaptive"}:
             bm25_hits = self._bm25_search(
                 db,
                 lexical_query or query,
@@ -270,7 +272,7 @@ class HybridTrialRetriever:
                 condition_filter=condition_filter,
             )
 
-        if mode in {"dense", "hybrid_rrf", "hybrid_rerank"}:
+        if mode in {"dense", "hybrid_rrf", "hybrid_rerank", "hybrid_adaptive"}:
             try:
                 dense_hits = self._dense_search(
                     db,
@@ -320,6 +322,7 @@ class HybridTrialRetriever:
             ordered_ncts = sorted(all_ncts, key=lambda n: rrf_scores[n], reverse=True)
             metrics_registry.record_stage("retrieval_rrf", (time.perf_counter() - t_rrf) * 1000.0)
 
+        is_hybrid = mode in {"hybrid_rrf", "hybrid_rerank", "hybrid_adaptive"}
         candidates: list[RetrievedTrialCandidate] = []
         for idx, nct in enumerate(ordered_ncts):
             m = meta_by_nct[nct]
@@ -341,27 +344,70 @@ class HybridTrialRetriever:
                     bm25_score=b_hit[1] if b_hit else None,
                     dense_rank=d_hit[0] if d_hit else None,
                     dense_score=d_hit[1] if d_hit else None,
-                    rrf_rank=idx + 1 if mode in {"hybrid_rrf", "hybrid_rerank"} else None,
-                    rrf_score=round(rrf_scores[nct], 6) if mode in {"hybrid_rrf", "hybrid_rerank"} else None,
+                    rrf_rank=idx + 1 if is_hybrid else None,
+                    rrf_score=round(rrf_scores[nct], 6) if is_hybrid else None,
                 )
             )
 
-        if mode == "hybrid_rerank":
-            rerank_pool = candidates[: max(cfg.rerank_top_k, top_k)]
+        def _apply_cross_encoder(pool: list[RetrievedTrialCandidate], trigger_reason: str) -> list[RetrievedTrialCandidate]:
             t_rerank = time.perf_counter()
             ce_query = lexical_query or query
-            passages = [f"{c.title} | Conditions: {', '.join(c.conditions)}\n{c.best_passage[:900]}" for c in rerank_pool]
+            passages = [
+                f"{c.title} | Conditions: {', '.join(c.conditions[:5])}\n{c.best_passage[:500]}"
+                for c in pool
+            ]
             raw_ce_scores = embedding_service.rerank(ce_query, passages, settings=cfg)
-            max_rrf = max((c.rrf_score or 0.0 for c in rerank_pool), default=1.0) or 1.0
-            for cand, rscore in zip(rerank_pool, raw_ce_scores):
+            max_rrf = max((c.rrf_score or 0.0 for c in pool), default=1.0) or 1.0
+            for cand, rscore in zip(pool, raw_ce_scores):
                 ce_prob = 1.0 / (1.0 + math.exp(-max(-10.0, min(10.0, float(rscore)))))
                 rrf_norm = (cand.rrf_score or 0.0) / max_rrf
-                cand.rerank_score = round(0.75 * rrf_norm + 0.25 * ce_prob, 6)
-            rerank_pool.sort(key=lambda c: c.rerank_score if c.rerank_score is not None else -1e9, reverse=True)
-            for r_idx, cand in enumerate(rerank_pool):
+                cand.rerank_score = round(0.72 * rrf_norm + 0.28 * ce_prob, 6)
+                cand.reranker_invoked = True
+                cand.rerank_trigger_reason = trigger_reason
+            pool.sort(key=lambda c: c.rerank_score if c.rerank_score is not None else -1e9, reverse=True)
+            for r_idx, cand in enumerate(pool):
                 cand.rerank_rank = r_idx + 1
             metrics_registry.record_stage("rerank_cross_encoder", (time.perf_counter() - t_rerank) * 1000.0)
+            return pool
+
+        if mode == "hybrid_rerank":
+            rerank_depth = max(cfg.rerank_top_k, top_k)
+            rerank_pool = _apply_cross_encoder(candidates[:rerank_depth], "unconditional_rerank")
             return rerank_pool[:top_k]
+
+        if mode == "hybrid_adaptive":
+            # Evaluate fusion confidence before paying Cross-Encoder CPU latency:
+            # Skip reranking when top-1 has strong BM25+Dense top-3 consensus, clear margin, and top-5 agreement.
+            top1 = candidates[0]
+            top2_score = candidates[1].rrf_score or 0.0 if len(candidates) > 1 else 0.0
+            top1_score = top1.rrf_score or 1e-9
+            rel_margin = (top1_score - top2_score) / max(top1_score, 1e-9)
+
+            bm25_top5 = {n for n, (rk, _, _) in bm25_hits.items() if rk <= 5}
+            dense_top5 = {n for n, (rk, _, _) in dense_hits.items() if rk <= 5}
+            overlap = len(bm25_top5 & dense_top5)
+            top1_consensus = (
+                top1.bm25_rank is not None
+                and top1.bm25_rank <= 3
+                and top1.dense_rank is not None
+                and top1.dense_rank <= 3
+            )
+
+            if top1_consensus and rel_margin >= cfg.adaptive_rerank_margin_threshold and overlap >= cfg.adaptive_rerank_min_overlap:
+                skip_reason = f"rrf_consensus_skip(margin={rel_margin:.3f},overlap={overlap})"
+                for cand in candidates[:top_k]:
+                    cand.reranker_invoked = False
+                    cand.rerank_trigger_reason = skip_reason
+                metrics_registry.record_stage("rerank_adaptive_skipped", 0.01)
+                return candidates[:top_k]
+
+            trigger_reason = f"adaptive_triggered(consensus={top1_consensus},margin={rel_margin:.3f},overlap={overlap})"
+            adaptive_depth = max(cfg.adaptive_rerank_top_k, min(top_k, 10))
+            reranked = _apply_cross_encoder(candidates[:adaptive_depth], trigger_reason)
+            # Preserve tail candidates after adaptive_depth if top_k > adaptive_depth
+            if top_k > len(reranked):
+                reranked.extend(candidates[len(reranked) : top_k])
+            return reranked[:top_k]
 
         return candidates[:top_k]
 
