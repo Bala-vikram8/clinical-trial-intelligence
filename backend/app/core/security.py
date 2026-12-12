@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
 import html
 import re
 import time
@@ -30,6 +32,101 @@ class AuthenticatedPrincipal:
     role: Role
     auth_provider: str
     display_name: str
+
+
+@dataclass(frozen=True)
+class DevPersonaAccount:
+    username: str
+    subject: str
+    role: Role
+    display_name: str
+    password_sha256: str
+
+
+def _sha256_hex(secret: str) -> str:
+    return hashlib.sha256(secret.encode("utf-8")).hexdigest()
+
+
+# Server-bound development/demo persona directory (active ONLY when APP_ENV!=production & ENABLE_DEV_AUTH=true).
+# Roles are bound server-side per authenticated account; callers can never self-assign elevated roles.
+DEV_PERSONA_DIRECTORY: dict[str, DevPersonaAccount] = {
+    "coord.miller@demo.local": DevPersonaAccount(
+        username="coord.miller@demo.local",
+        subject="coord.miller@demo.local",
+        role=Role.COORDINATOR,
+        display_name="Coordinator Miller (Dev Demo)",
+        password_sha256=_sha256_hex("coord-demo-2026!"),
+    ),
+    "dr.patel@demo.local": DevPersonaAccount(
+        username="dr.patel@demo.local",
+        subject="dr.patel@demo.local",
+        role=Role.CLINICIAN_REVIEWER,
+        display_name="Dr. Patel, MD (Dev Reviewer)",
+        password_sha256=_sha256_hex("reviewer-demo-2026!"),
+    ),
+    "audit.jones@demo.local": DevPersonaAccount(
+        username="audit.jones@demo.local",
+        subject="audit.jones@demo.local",
+        role=Role.AUDITOR,
+        display_name="Auditor Jones (Dev Read-Only)",
+        password_sha256=_sha256_hex("auditor-demo-2026!"),
+    ),
+    "admin.ops@demo.local": DevPersonaAccount(
+        username="admin.ops@demo.local",
+        subject="admin.ops@demo.local",
+        role=Role.ADMIN,
+        display_name="Ops Admin (Dev Admin)",
+        password_sha256=_sha256_hex("admin-demo-2026!"),
+    ),
+}
+
+
+def authenticate_dev_persona(
+    *,
+    username: str,
+    password: str,
+    settings: Settings,
+    requested_role: Role | None = None,
+) -> AuthenticatedPrincipal:
+    """Authenticate a development-only demo persona with server-bound RBAC role enforcement."""
+    if not settings.dev_auth_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "Development authentication is disabled in this environment. "
+                "Use Microsoft Entra ID OIDC bearer tokens."
+            ),
+        )
+
+    persona = DEV_PERSONA_DIRECTORY.get(username.strip().lower())
+    if persona is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid development persona credentials.",
+        )
+
+    presented_hash = _sha256_hex(password)
+    if not hmac.compare_digest(presented_hash, persona.password_sha256):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid development persona credentials.",
+        )
+
+    if requested_role is not None and requested_role != persona.role:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                f"Role self-assignment denied: persona '{persona.subject}' is bound to role "
+                f"'{persona.role.value}' and cannot request '{requested_role.value}'."
+            ),
+        )
+
+    return AuthenticatedPrincipal(
+        subject=persona.subject,
+        role=persona.role,
+        auth_provider="dev_local_jwt",
+        display_name=persona.display_name,
+    )
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -66,6 +163,11 @@ def issue_local_jwt(
     settings: Settings | None = None,
 ) -> tuple[str, datetime]:
     cfg = settings or get_settings()
+    if cfg.is_production or cfg.auth_mode != "local_jwt":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Local JWT issuance is forbidden in production or entra_id authentication mode.",
+        )
     now = datetime.now(UTC)
     expires_at = now + timedelta(minutes=cfg.jwt_expire_minutes)
     payload = {
@@ -76,9 +178,10 @@ def issue_local_jwt(
         "iss": "clinical-trial-intelligence-local",
         "aud": "clinical-trial-intelligence-api",
         "iat": int(now.timestamp()),
+        "nbf": int(now.timestamp()),
         "exp": int(expires_at.timestamp()),
     }
-    token = jwt.encode(payload, cfg.jwt_secret_key, algorithm=cfg.jwt_algorithm)
+    token = jwt.encode(payload, cfg.jwt_secret_key, algorithm="HS256")
     return token, expires_at
 
 
@@ -121,6 +224,7 @@ def decode_bearer_token(token: str, settings: Settings) -> AuthenticatedPrincipa
                 algorithms=["RS256"],
                 audience=settings.entra_client_id,
                 issuer=settings.entra_issuer,
+                options={"require": ["exp", "iat", "iss", "aud"]},
             )
             role = _map_entra_role(payload.get("roles") or payload.get("role"))
             return AuthenticatedPrincipal(
@@ -130,12 +234,19 @@ def decode_bearer_token(token: str, settings: Settings) -> AuthenticatedPrincipa
                 display_name=str(payload.get("name") or payload.get("preferred_username") or "Entra User"),
             )
 
+        if settings.is_production:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Local JWT authentication cannot be used in production.",
+            )
+
         payload = jwt.decode(
             token,
             settings.jwt_secret_key,
-            algorithms=[settings.jwt_algorithm],
+            algorithms=["HS256"],
             audience="clinical-trial-intelligence-api",
             issuer="clinical-trial-intelligence-local",
+            options={"require": ["exp", "iat", "iss", "aud", "sub"]},
         )
         role_raw = payload.get("role") or (payload.get("roles") or [None])[0]
         try:
@@ -148,7 +259,7 @@ def decode_bearer_token(token: str, settings: Settings) -> AuthenticatedPrincipa
         return AuthenticatedPrincipal(
             subject=str(payload["sub"]),
             role=role,
-            auth_provider="local_jwt",
+            auth_provider="dev_local_jwt",
             display_name=str(payload.get("name") or payload["sub"]),
         )
     except HTTPException:

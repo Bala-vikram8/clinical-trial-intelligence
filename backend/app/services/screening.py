@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -175,6 +176,9 @@ def run_patient_screening(
                     status=ce.status,
                     patient_evidence=ce.patient_evidence,
                     citation_chunk_id=ce.citation_chunk_id,
+                    citation_protocol_version_id=ce.citation_protocol_version_id,
+                    citation_char_start=ce.citation_char_start,
+                    citation_char_end=ce.citation_char_end,
                     citation_verified=ce.citation_verified,
                     reason=ce.reason,
                 )
@@ -196,7 +200,21 @@ def run_patient_screening(
                     protocol_version_id=pv.id,
                     trigger_reasons=result.review_reasons,
                     status="PENDING",
+                    previous_status=None,
+                    version=1,
                     assigned_role="clinician_reviewer",
+                    decision_history=[
+                        {
+                            "event": "QUEUED_FOR_REVIEW",
+                            "from_status": None,
+                            "to_status": "PENDING",
+                            "actor_subject": actor_subject,
+                            "actor_role": actor_role,
+                            "version": 1,
+                            "timestamp": datetime.now(UTC).isoformat(),
+                            "notes": "; ".join(result.review_reasons),
+                        }
+                    ],
                 )
             )
 

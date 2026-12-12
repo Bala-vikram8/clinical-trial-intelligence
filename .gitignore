@@ -16,6 +16,11 @@ frontend/node_modules/
 frontend/.next/
 frontend/out/
 frontend/npm-debug.log*
+frontend/tsconfig.tsbuildinfo
+frontend/next-env.d.ts
+
+# Archives
+*.zip
 
 # Environment & secrets
 .env

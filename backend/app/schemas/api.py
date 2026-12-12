@@ -21,11 +21,32 @@ class TokenRequest(BaseModel):
     display_name: str | None = Field(default=None, max_length=120)
 
 
+class DevLoginRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=120, examples=["dr.patel@demo.local"])
+    password: str = Field(min_length=4, max_length=128)
+    requested_role: Role | None = None
+
+
+class DevPersonaInfo(BaseModel):
+    username: str
+    role: Role
+    display_name: str
+
+
+class AuthConfigResponse(BaseModel):
+    app_env: str
+    auth_mode: str
+    dev_auth_enabled: bool
+    entra_configured: bool
+    dev_personas: list[DevPersonaInfo] = Field(default_factory=list)
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     role: Role
     subject: str
+    auth_provider: str = "dev_local_jwt"
     expires_at: datetime
 
 
@@ -170,7 +191,7 @@ class PatientResponse(BaseModel):
 class TrialSearchRequest(BaseModel):
     query: str | None = Field(default=None, max_length=2000)
     patient_id: UUID | None = None
-    mode: Literal["bm25", "dense", "hybrid_rrf", "hybrid_rerank"] = "hybrid_rerank"
+    mode: Literal["bm25", "dense", "hybrid_rrf", "hybrid_rerank", "hybrid_adaptive"] = "hybrid_adaptive"
     top_k: int = Field(default=10, ge=1, le=50)
     status_filter: str | None = Field(default=None, max_length=64)
     condition_filter: str | None = Field(default=None, max_length=128)
@@ -194,17 +215,20 @@ class TrialSearchCandidateSchema(BaseModel):
     rrf_score: float | None
     rerank_rank: int | None
     rerank_score: float | None
+    reranker_invoked: bool = False
 
 
 class TrialSearchResponse(BaseModel):
     mode: str
     query_used: str
+    reranker_invoked: bool = False
+    rerank_trigger_reason: str | None = None
     candidates: list[TrialSearchCandidateSchema]
 
 
 class ScreenRequest(BaseModel):
     patient_id: UUID
-    retrieval_mode: Literal["bm25", "dense", "hybrid_rrf", "hybrid_rerank"] = "hybrid_rerank"
+    retrieval_mode: Literal["bm25", "dense", "hybrid_rrf", "hybrid_rerank", "hybrid_adaptive"] = "hybrid_adaptive"
     top_k: int = Field(default=5, ge=1, le=20)
     status_filter: str | None = None
     condition_filter: str | None = None
@@ -220,6 +244,9 @@ class CriterionEvaluationSchema(BaseModel):
     status: str
     patient_evidence: dict[str, Any]
     citation_chunk_id: UUID | None
+    citation_protocol_version_id: UUID | None = None
+    citation_char_start: int | None = None
+    citation_char_end: int | None = None
     citation_verified: bool
     reason: str
 
@@ -273,6 +300,7 @@ class ExplainResponse(BaseModel):
     explanation_text: str
     explanation_provider: str
     citation_verified: bool
+    groundedness_report: dict[str, Any] = Field(default_factory=dict)
 
 
 class HumanReviewItemSchema(BaseModel):
@@ -283,20 +311,37 @@ class HumanReviewItemSchema(BaseModel):
     protocol_version_id: UUID
     trigger_reasons: list[str]
     status: str
+    previous_status: str | None = None
+    version: int = 1
     assigned_role: str
+    claimed_by_subject: str | None = None
+    claimed_at: datetime | None = None
     reviewer_subject: str | None
     reviewer_notes: str | None
+    decision_history: list[dict[str, Any]] = Field(default_factory=list)
     reviewed_at: datetime | None
     created_at: datetime
+
+
+class ReviewClaimRequest(BaseModel):
+    expected_version: int = Field(ge=1)
 
 
 class ReviewDecisionRequest(BaseModel):
     decision: Literal["APPROVED_FOR_OUTREACH", "DECLINED_INELIGIBLE", "NEEDS_MORE_DATA"]
     reviewer_notes: str = Field(min_length=5, max_length=2000)
+    expected_version: int = Field(ge=1)
+
+
+class ReviewReopenRequest(BaseModel):
+    expected_version: int = Field(ge=1)
+    reopen_reason: str = Field(min_length=10, max_length=1000)
 
 
 class AuditEventSchema(BaseModel):
     id: UUID
+    sequence_number: int = 0
+    hash_version: int = 2
     event_type: str
     actor_subject: str
     actor_role: str
@@ -315,3 +360,7 @@ class AuditEventSchema(BaseModel):
 class AuditVerifyResponse(BaseModel):
     chain_valid: bool
     event_count: int
+    storage_model: str = "tamper_evident_append_only_postgres"
+    db_append_only_trigger_active: bool = False
+    first_invalid_sequence: int | None = None
+    integrity_scope_note: str = ""

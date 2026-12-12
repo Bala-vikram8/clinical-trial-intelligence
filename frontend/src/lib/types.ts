@@ -1,10 +1,23 @@
 export type Role = "coordinator" | "clinician_reviewer" | "auditor" | "admin";
 
+export interface AuthConfigResponse {
+  app_env: string;
+  auth_mode: string;
+  dev_auth_enabled: boolean;
+  entra_configured: boolean;
+  dev_personas: Array<{
+    username: string;
+    role: Role;
+    display_name: string;
+  }>;
+}
+
 export interface AuthTokenResponse {
   access_token: string;
   token_type: string;
   role: Role;
   subject: string;
+  auth_provider?: string;
   expires_at: string;
 }
 
@@ -63,6 +76,7 @@ export interface TrialCandidate {
   rrf_score: number | null;
   rerank_rank: number | null;
   rerank_score: number | null;
+  reranker_invoked?: boolean;
 }
 
 export interface CriterionEvaluation {
@@ -73,6 +87,9 @@ export interface CriterionEvaluation {
   status: string;
   patient_evidence: Record<string, unknown>;
   citation_chunk_id: string | null;
+  citation_protocol_version_id?: string | null;
+  citation_char_start?: number | null;
+  citation_char_end?: number | null;
   citation_verified: boolean;
   reason: string;
 }
@@ -130,16 +147,32 @@ export interface HumanReviewItem {
   nct_id: string;
   protocol_version_id: string;
   trigger_reasons: string[];
-  status: "PENDING" | "APPROVED_FOR_OUTREACH" | "DECLINED_INELIGIBLE" | "NEEDS_MORE_DATA";
+  status: "PENDING" | "IN_REVIEW" | "APPROVED_FOR_OUTREACH" | "DECLINED_INELIGIBLE" | "NEEDS_MORE_DATA";
+  previous_status?: string | null;
+  version: number;
   assigned_role: string;
+  claimed_by_subject?: string | null;
+  claimed_at?: string | null;
   reviewer_subject: string | null;
   reviewer_notes: string | null;
+  decision_history?: Array<{
+    event: string;
+    from_status?: string | null;
+    to_status?: string | null;
+    actor_subject?: string;
+    actor_role?: string;
+    version?: number;
+    timestamp?: string;
+    notes?: string;
+  }>;
   reviewed_at: string | null;
   created_at: string;
 }
 
 export interface AuditEventRecord {
   id: string;
+  sequence_number?: number;
+  hash_version?: number;
   event_type: string;
   actor_subject: string;
   actor_role: string;
@@ -153,6 +186,15 @@ export interface AuditEventRecord {
   previous_hash: string;
   event_hash: string;
   created_at: string;
+}
+
+export interface AuditVerifyResult {
+  chain_valid: boolean;
+  event_count: number;
+  storage_model: string;
+  db_append_only_trigger_active: boolean;
+  first_invalid_sequence: number | null;
+  integrity_scope_note: string;
 }
 
 export interface MetricsSummaryResponse {

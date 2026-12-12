@@ -23,7 +23,6 @@ def main() -> None:
         rows = db.execute(
             select(ProtocolVersion, Protocol)
             .join(Protocol, ProtocolVersion.protocol_id == Protocol.id)
-            .where(ProtocolVersion.is_active.is_(True))
         ).all()
         for pv, proto in rows:
             meta = extract_protocol_metadata(pv.raw_payload)
@@ -35,6 +34,9 @@ def main() -> None:
                 conditions=meta["conditions"],
                 interventions=meta["interventions"],
                 raw_eligibility_text=meta["raw_eligibility_text"],
+                sex=meta["sex"],
+                minimum_age_years=meta["minimum_age_years"],
+                maximum_age_years=meta["maximum_age_years"],
             )
             existing_chunks = db.execute(
                 select(ProtocolChunk).where(ProtocolChunk.protocol_version_id == pv.id)
@@ -49,11 +51,27 @@ def main() -> None:
             for spec in chunk_specs:
                 existing = chunk_by_idx.get(spec.chunk_index)
                 if existing is not None:
+                    existing.section_type = spec.section_type
                     existing.text = spec.text
                     existing.char_start = spec.char_start
                     existing.char_end = spec.char_end
                     if spec.section_type == "CRITERION":
                         span_to_chunk_id[(spec.char_start, spec.char_end)] = existing.id
+                else:
+                    new_chunk = ProtocolChunk(
+                        protocol_version_id=pv.id,
+                        nct_id=proto.nct_id,
+                        chunk_index=spec.chunk_index,
+                        section_type=spec.section_type,
+                        text=spec.text,
+                        char_start=spec.char_start,
+                        char_end=spec.char_end,
+                        embedding=None,
+                    )
+                    db.add(new_chunk)
+                    db.flush()
+                    if spec.section_type == "CRITERION":
+                        span_to_chunk_id[(spec.char_start, spec.char_end)] = new_chunk.id
 
             db.execute(delete(EligibilityCriterion).where(EligibilityCriterion.protocol_version_id == pv.id))
             for cspec in crit_specs:

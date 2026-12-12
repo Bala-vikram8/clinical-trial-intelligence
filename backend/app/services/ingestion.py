@@ -114,6 +114,9 @@ def ingest_raw_protocol(
         conditions=meta["conditions"],
         interventions=meta["interventions"],
         raw_eligibility_text=meta["raw_eligibility_text"],
+        sex=meta["sex"],
+        minimum_age_years=meta["minimum_age_years"],
+        maximum_age_years=meta["maximum_age_years"],
     )
 
     embeddings: list[list[float] | None] = [None for _ in chunk_specs]

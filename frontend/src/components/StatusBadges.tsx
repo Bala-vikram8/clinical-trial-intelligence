@@ -44,6 +44,7 @@ export function CriterionStatusBadge({ status }: { status: string }) {
 export function ReviewStatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     PENDING: "bg-amber-50 text-amber-800 border-amber-200",
+    IN_REVIEW: "bg-indigo-50 text-indigo-800 border-indigo-200",
     APPROVED_FOR_OUTREACH: "bg-emerald-50 text-emerald-800 border-emerald-200",
     DECLINED_INELIGIBLE: "bg-rose-50 text-rose-800 border-rose-200",
     NEEDS_MORE_DATA: "bg-sky-50 text-sky-800 border-sky-200",

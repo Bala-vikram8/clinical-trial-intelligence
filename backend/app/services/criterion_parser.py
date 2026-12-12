@@ -272,8 +272,11 @@ def structure_aware_chunk_protocol(
     conditions: list[str],
     interventions: list[str],
     raw_eligibility_text: str,
+    sex: str | None = None,
+    minimum_age_years: float | None = None,
+    maximum_age_years: float | None = None,
 ) -> tuple[list[ChunkSpec], list[CriterionSpec]]:
-    """Split protocol text into structure-aware chunks and parse criterion ASTs with exact spans."""
+    """Split protocol text into structure-aware chunks and parse criterion ASTs with exact verbatim spans."""
     chunks: list[ChunkSpec] = []
     idx = 0
 
@@ -282,10 +285,22 @@ def structure_aware_chunk_protocol(
         summary_parts.append(f"Conditions: {', '.join(conditions)}")
     if interventions:
         summary_parts.append(f"Interventions: {', '.join(interventions)}")
+    if sex is not None or minimum_age_years is not None or maximum_age_years is not None:
+        summary_parts.append(
+            f"Structured Eligibility Limits: Sex={sex or 'ALL'}, MinAge={minimum_age_years}, MaxAge={maximum_age_years}"
+        )
     if brief_summary:
         summary_parts.append(f"Summary: {brief_summary}")
     summary_text = "\n".join(summary_parts)
-    chunks.append(ChunkSpec(chunk_index=idx, section_type="SUMMARY", text=summary_text, char_start=0, char_end=len(summary_text)))
+    chunks.append(
+        ChunkSpec(
+            chunk_index=idx,
+            section_type="SUMMARY",
+            text=summary_text,
+            char_start=0,
+            char_end=len(summary_text),
+        )
+    )
     idx += 1
 
     # Locate Inclusion and Exclusion sections in raw_eligibility_text
@@ -296,6 +311,9 @@ def structure_aware_chunk_protocol(
     if inc_match and exc_match and inc_match.start() < exc_match.start():
         sections.append(("INCLUSION", inc_match.start(), exc_match.start()))
         sections.append(("EXCLUSION", exc_match.start(), len(raw_eligibility_text)))
+    elif inc_match and exc_match and exc_match.start() < inc_match.start():
+        sections.append(("EXCLUSION", exc_match.start(), inc_match.start()))
+        sections.append(("INCLUSION", inc_match.start(), len(raw_eligibility_text)))
     elif inc_match:
         sections.append(("INCLUSION", inc_match.start(), len(raw_eligibility_text)))
     elif exc_match:
@@ -304,20 +322,25 @@ def structure_aware_chunk_protocol(
         sections.append(("INCLUSION", 0, len(raw_eligibility_text)))
 
     for sec_type, s_start, s_end in sections:
-        sec_text = raw_eligibility_text[s_start:s_end].strip()
+        raw_sec = raw_eligibility_text[s_start:s_end]
+        lead_ws = len(raw_sec) - len(raw_sec.lstrip())
+        trail_ws = len(raw_sec) - len(raw_sec.rstrip())
+        exact_s_start = s_start + lead_ws
+        exact_s_end = s_end - trail_ws
+        sec_text = raw_eligibility_text[exact_s_start:exact_s_end]
         if sec_text:
             chunks.append(
                 ChunkSpec(
                     chunk_index=idx,
                     section_type=sec_type,
                     text=sec_text,
-                    char_start=s_start,
-                    char_end=s_end,
+                    char_start=exact_s_start,
+                    char_end=exact_s_end,
                 )
             )
             idx += 1
 
-    # Extract line-by-line / bulleted criteria inside each section
+    # Extract line-by-line / bulleted criteria inside each section with exact verbatim offsets
     criteria: list[CriterionSpec] = []
     c_idx = 0
     bullet_start_re = re.compile(r"^\s*(?:[-*•●◦]|\d+[.)]|[a-zA-Z][.)])\s+")
@@ -340,28 +363,40 @@ def structure_aware_chunk_protocol(
             nonlocal c_idx, idx
             if not buf or s_pos is None:
                 return
-            joined = " ".join(part.strip() for part in buf if part.strip())
-            cleaned = bullet_start_re.sub("", joined).strip()
-            if len(cleaned) >= 4 and not heading_re.match(cleaned):
+            raw_seg = raw_eligibility_text[s_pos:end_pos]
+            lead_ws = len(raw_seg) - len(raw_seg.lstrip())
+            exact_start = s_pos + lead_ws
+            trimmed = raw_seg[lead_ws:]
+            m_bullet = bullet_start_re.match(trimmed)
+            if m_bullet:
+                exact_start += m_bullet.end()
+                trimmed = trimmed[m_bullet.end() :]
+            trail_ws = len(trimmed) - len(trimmed.rstrip())
+            exact_end = end_pos - trail_ws
+            if exact_end <= exact_start:
+                return
+            exact_quote = raw_eligibility_text[exact_start:exact_end]
+            collapsed = " ".join(exact_quote.split())
+            if len(collapsed) >= 4 and not heading_re.match(collapsed):
                 chunks.append(
                     ChunkSpec(
                         chunk_index=idx,
                         section_type="CRITERION",
-                        text=f"[{section_polarity}] {cleaned}",
-                        char_start=s_pos,
-                        char_end=end_pos,
+                        text=exact_quote,
+                        char_start=exact_start,
+                        char_end=exact_end,
                     )
                 )
                 idx += 1
-                parsed = parse_criterion_to_ast(cleaned, polarity=section_polarity)
+                parsed = parse_criterion_to_ast(collapsed, polarity=section_polarity)
                 criteria.append(
                     CriterionSpec(
                         criterion_index=c_idx,
                         polarity=section_polarity,
-                        raw_text=cleaned,
-                        normalized_text=normalize_criterion_text(cleaned),
-                        char_start=s_pos,
-                        char_end=end_pos,
+                        raw_text=exact_quote,
+                        normalized_text=normalize_criterion_text(collapsed),
+                        char_start=exact_start,
+                        char_end=exact_end,
                         is_supported=parsed["is_supported"],
                         unsupported_reason=parsed["unsupported_reason"],
                         rule_ast=parsed["ast"],

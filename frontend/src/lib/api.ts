@@ -1,5 +1,7 @@
 import type {
   AuditEventRecord,
+  AuditVerifyResult,
+  AuthConfigResponse,
   AuthTokenResponse,
   HumanReviewItem,
   MetricsSummaryResponse,
@@ -57,11 +59,21 @@ async function apiFetch<T>(
   return parsed as T;
 }
 
-export async function issueToken(subject: string, role: Role): Promise<AuthTokenResponse> {
-  return apiFetch<AuthTokenResponse>("/auth/token", {
+export async function fetchAuthConfig(): Promise<AuthConfigResponse> {
+  return apiFetch<AuthConfigResponse>("/auth/config");
+}
+
+export async function devLogin(username: string, password: string): Promise<AuthTokenResponse> {
+  return apiFetch<AuthTokenResponse>("/auth/dev-login", {
     method: "POST",
-    body: JSON.stringify({ subject, role, display_name: `${subject} (${role})` }),
+    body: JSON.stringify({ username, password }),
   });
+}
+
+export async function fetchCurrentPrincipal(
+  token: string
+): Promise<{ subject: string; role: Role; auth_provider: string; display_name: string }> {
+  return apiFetch("/auth/me", {}, token);
 }
 
 export async function fetchPatients(token: string, cohort?: string, q?: string): Promise<PatientRecord[]> {
@@ -149,17 +161,56 @@ export async function fetchReviews(token: string, statusFilter?: string): Promis
   return apiFetch<HumanReviewItem[]>(`/reviews?${params.toString()}`, {}, token);
 }
 
+export async function claimReview(
+  token: string,
+  reviewId: string,
+  expectedVersion: number
+): Promise<HumanReviewItem> {
+  return apiFetch<HumanReviewItem>(
+    `/reviews/${reviewId}/claim`,
+    {
+      method: "POST",
+      body: JSON.stringify({ expected_version: expectedVersion }),
+    },
+    token
+  );
+}
+
 export async function submitReviewDecision(
   token: string,
   reviewId: string,
   decision: "APPROVED_FOR_OUTREACH" | "DECLINED_INELIGIBLE" | "NEEDS_MORE_DATA",
-  reviewerNotes: string
+  reviewerNotes: string,
+  expectedVersion: number
 ): Promise<HumanReviewItem> {
   return apiFetch<HumanReviewItem>(
     `/reviews/${reviewId}/decision`,
     {
       method: "POST",
-      body: JSON.stringify({ decision, reviewer_notes: reviewerNotes }),
+      body: JSON.stringify({
+        decision,
+        reviewer_notes: reviewerNotes,
+        expected_version: expectedVersion,
+      }),
+    },
+    token
+  );
+}
+
+export async function reopenReview(
+  token: string,
+  reviewId: string,
+  expectedVersion: number,
+  reopenReason: string
+): Promise<HumanReviewItem> {
+  return apiFetch<HumanReviewItem>(
+    `/reviews/${reviewId}/reopen`,
+    {
+      method: "POST",
+      body: JSON.stringify({
+        expected_version: expectedVersion,
+        reopen_reason: reopenReason,
+      }),
     },
     token
   );
@@ -171,8 +222,8 @@ export async function fetchAuditEvents(token: string, outcome?: string): Promise
   return apiFetch<AuditEventRecord[]>(`/audit?${params.toString()}`, {}, token);
 }
 
-export async function verifyAuditChain(token: string): Promise<{ chain_valid: boolean; event_count: number }> {
-  return apiFetch("/audit/verify", {}, token);
+export async function verifyAuditChain(token: string): Promise<AuditVerifyResult> {
+  return apiFetch<AuditVerifyResult>("/audit/verify", {}, token);
 }
 
 export async function fetchMetricsSummary(token: string): Promise<MetricsSummaryResponse> {
@@ -181,6 +232,7 @@ export async function fetchMetricsSummary(token: string): Promise<MetricsSummary
 
 export async function fetchEvaluations(token: string): Promise<{
   latest_benchmark_artifact: Record<string, unknown> | null;
+  baseline_benchmark_artifact?: Record<string, unknown> | null;
   stored_runs: Array<Record<string, unknown>>;
 }> {
   return apiFetch("/evaluations", {}, token);

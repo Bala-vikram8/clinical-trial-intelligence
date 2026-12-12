@@ -21,6 +21,7 @@ rate_limiter = SlidingWindowRateLimiter(requests_per_minute=get_settings().rate_
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     settings = get_settings()
+    settings.validate_runtime_security()
     rate_limiter.configure(settings.rate_limit_requests_per_minute)
     setup_telemetry(settings)
     yield
@@ -73,7 +74,7 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(HTTPException)
     async def structured_http_exception_handler(request: Request, exc: HTTPException):
-        # Record unauthorized (401) and forbidden (403) access attempts into immutable audit log
+        # Record unauthorized (401) and forbidden (403) access attempts into tamper-evident audit log
         if exc.status_code in {401, 403} and request.url.path.startswith("/api/"):
             actor_sub = getattr(request.state, "actor_subject", "anonymous")
             actor_role = getattr(request.state, "actor_role", "unauthenticated")

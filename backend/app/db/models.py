@@ -6,6 +6,7 @@ from typing import Any
 
 from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     DateTime,
     Float,
@@ -190,6 +191,9 @@ class CriterionEvaluation(Base):
     status: Mapped[str] = mapped_column(String(48), nullable=False)  # MET | NOT_MET | UNKNOWN | UNSUPPORTED | NEEDS_CONSENT_VERIFICATION
     patient_evidence: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
     citation_chunk_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    citation_protocol_version_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    citation_char_start: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    citation_char_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
     citation_verified: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     reason: Mapped[str] = mapped_column(Text, nullable=False)
 
@@ -205,10 +209,15 @@ class HumanReviewItem(Base):
     nct_id: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     protocol_version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("protocol_versions.id", ondelete="CASCADE"), nullable=False)
     trigger_reasons: Mapped[list[str]] = mapped_column(JSONB, default=list, nullable=False)
-    status: Mapped[str] = mapped_column(String(32), default="PENDING", nullable=False, index=True)  # PENDING | APPROVED_FOR_OUTREACH | DECLINED_INELIGIBLE | NEEDS_MORE_DATA
+    status: Mapped[str] = mapped_column(String(32), default="PENDING", nullable=False, index=True)  # PENDING | IN_REVIEW | NEEDS_MORE_DATA | APPROVED_FOR_OUTREACH | DECLINED_INELIGIBLE
+    previous_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     assigned_role: Mapped[str] = mapped_column(String(64), default="clinician_reviewer", nullable=False)
+    claimed_by_subject: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     reviewer_subject: Mapped[str | None] = mapped_column(String(128), nullable=True)
     reviewer_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    decision_history: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, nullable=False)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
@@ -219,6 +228,8 @@ class AuditEvent(Base):
     __tablename__ = "audit_events"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    sequence_number: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False, index=True)
+    hash_version: Mapped[int] = mapped_column(Integer, default=2, nullable=False)
     event_type: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     actor_subject: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
     actor_role: Mapped[str] = mapped_column(String(64), nullable=False)

@@ -13,8 +13,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import Settings, get_settings
 from app.core.security import (
+    DEV_PERSONA_DIRECTORY,
     AuthenticatedPrincipal,
     Role,
+    authenticate_dev_persona,
     get_current_principal,
     issue_local_jwt,
     require_roles,
@@ -35,9 +37,12 @@ from app.db.session import check_db_connectivity, get_db
 from app.schemas.api import (
     AuditEventSchema,
     AuditVerifyResponse,
+    AuthConfigResponse,
     ChunkSchema,
     CriterionEvaluationSchema,
     CriterionSchema,
+    DevLoginRequest,
+    DevPersonaInfo,
     ExplainResponse,
     HealthResponse,
     HumanReviewItemSchema,
@@ -50,7 +55,9 @@ from app.schemas.api import (
     ProtocolIngestResponse,
     ProtocolSummary,
     ProtocolVersionSummary,
+    ReviewClaimRequest,
     ReviewDecisionRequest,
+    ReviewReopenRequest,
     ScreeningRunDetailSchema,
     ScreeningRunSummarySchema,
     ScreenRequest,
@@ -61,10 +68,14 @@ from app.schemas.api import (
     TrialSearchRequest,
     TrialSearchResponse,
 )
-from app.services.audit import AuditPersistenceError, record_audit_event, verify_audit_chain
+from app.services.audit import (
+    AuditPersistenceError,
+    record_audit_event,
+    verify_audit_chain_detailed,
+)
 from app.services.clinicaltrials_client import ClinicalTrialsClient
 from app.services.embeddings import EmbeddingServiceUnavailableError, embedding_service
-from app.services.explainer import generate_grounded_explanation
+from app.services.explainer import generate_grounded_explanation_detailed
 from app.services.ingestion import ingest_raw_protocol
 from app.services.patient_normalizer import normalize_patient_profile
 from app.services.retrieval import trial_retriever
@@ -97,30 +108,54 @@ def health_ready(settings: Settings = Depends(get_settings)) -> HealthResponse:
 
 
 # ------------------------------------------------------------------------------
-# Authentication & RBAC
+# Authentication & RBAC (Strict Dev vs Production Separation)
 # ------------------------------------------------------------------------------
-@api_router.post("/auth/token", response_model=TokenResponse, tags=["Auth"])
-def issue_demo_token(
-    req: TokenRequest,
+@api_router.get("/auth/config", response_model=AuthConfigResponse, tags=["Auth"])
+def get_auth_config(settings: Settings = Depends(get_settings)) -> AuthConfigResponse:
+    personas: list[DevPersonaInfo] = []
+    if settings.dev_auth_active:
+        personas = [
+            DevPersonaInfo(username=p.username, role=p.role, display_name=p.display_name)
+            for p in DEV_PERSONA_DIRECTORY.values()
+        ]
+    return AuthConfigResponse(
+        app_env=settings.app_env,
+        auth_mode=settings.auth_mode,
+        dev_auth_enabled=settings.dev_auth_active,
+        entra_configured=bool(settings.entra_tenant_id and settings.entra_client_id and settings.entra_jwks_uri),
+        dev_personas=personas,
+    )
+
+
+@api_router.post("/auth/dev-login", response_model=TokenResponse, tags=["Auth"])
+def dev_persona_login(
+    req: DevLoginRequest,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> TokenResponse:
-    if settings.auth_mode != "local_jwt":
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Local demo token issuance is disabled when AUTH_MODE=entra_id.",
-        )
-    token, expires_at = issue_local_jwt(req.subject, req.role, req.display_name, settings=settings)
+    """Authenticate a development-only persona using server-bound credentials and fixed RBAC role."""
+    principal = authenticate_dev_persona(
+        username=req.username,
+        password=req.password,
+        settings=settings,
+        requested_role=req.requested_role,
+    )
+    token, expires_at = issue_local_jwt(
+        principal.subject,
+        principal.role,
+        principal.display_name,
+        settings=settings,
+    )
     try:
         record_audit_event(
             db,
-            event_type="AUTH_TOKEN_ISSUED",
-            actor_subject=req.subject,
-            actor_role=req.role.value,
+            event_type="DEV_AUTH_LOGIN",
+            actor_subject=principal.subject,
+            actor_role=principal.role.value,
             resource_type="auth_token",
-            resource_id=req.subject,
+            resource_id=principal.subject,
             outcome="SUCCESS",
-            details={"auth_mode": settings.auth_mode},
+            details={"auth_mode": settings.auth_mode, "app_env": settings.app_env},
         )
         db.commit()
     except AuditPersistenceError as exc:
@@ -128,9 +163,24 @@ def issue_demo_token(
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     return TokenResponse(
         access_token=token,
-        role=req.role,
-        subject=req.subject,
+        role=principal.role,
+        subject=principal.subject,
+        auth_provider=principal.auth_provider,
         expires_at=expires_at,
+    )
+
+
+@api_router.post("/auth/token", response_model=TokenResponse, tags=["Auth"])
+def issue_demo_token_disabled(
+    req: TokenRequest,
+) -> TokenResponse:
+    """Retired self-assigned role minting endpoint (always denied to prevent privilege escalation)."""
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail=(
+            f"Self-assigned role token issuance ('{req.role.value}') is disabled. "
+            "Authenticate via POST /api/v1/auth/dev-login in development or Microsoft Entra ID OIDC in production."
+        ),
     )
 
 
@@ -561,6 +611,8 @@ def search_trials(
     return TrialSearchResponse(
         mode=req.mode,
         query_used=query,
+        reranker_invoked=any(c.reranker_invoked for c in cands),
+        rerank_trigger_reason=cands[0].rerank_trigger_reason if cands else None,
         candidates=[
             TrialSearchCandidateSchema(
                 nct_id=c.nct_id,
@@ -580,6 +632,7 @@ def search_trials(
                 rrf_score=c.rrf_score,
                 rerank_rank=c.rerank_rank,
                 rerank_score=c.rerank_score,
+                reranker_invoked=c.reranker_invoked,
             )
             for c in cands
         ],
@@ -627,6 +680,9 @@ def _serialize_run_detail(run: ScreeningRun) -> ScreeningRunDetailSchema:
                 status=ce.status,
                 patient_evidence=ce.patient_evidence or {},
                 citation_chunk_id=ce.citation_chunk_id,
+                citation_protocol_version_id=ce.citation_protocol_version_id,
+                citation_char_start=ce.citation_char_start,
+                citation_char_end=ce.citation_char_end,
                 citation_verified=ce.citation_verified,
                 reason=ce.reason,
             )
@@ -772,7 +828,7 @@ def explain_screening_run(
     if run is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Screening run not found.")
 
-    text, provider, cit_ok = generate_grounded_explanation(run, settings=settings)
+    text, provider, cit_ok, grounded_report = generate_grounded_explanation_detailed(run, settings=settings)
     run.explanation_text = text
     run.explanation_provider = provider
     try:
@@ -784,7 +840,11 @@ def explain_screening_run(
             resource_type="screening_run",
             resource_id=str(run.id),
             outcome="SUCCESS",
-            details={"provider": provider, "citation_verified": cit_ok},
+            details={
+                "provider": provider,
+                "citation_verified": cit_ok,
+                "groundedness_mode": grounded_report.get("mode"),
+            },
         )
         db.commit()
     except AuditPersistenceError as exc:
@@ -797,12 +857,44 @@ def explain_screening_run(
         explanation_text=text,
         explanation_provider=provider,
         citation_verified=cit_ok,
+        groundedness_report=grounded_report,
     )
 
 
 # ------------------------------------------------------------------------------
-# Human Review Queue
+# Human Review Queue (Explicit State Machine + Optimistic Concurrency)
 # ------------------------------------------------------------------------------
+ALLOWED_REVIEW_TRANSITIONS: dict[str, set[str]] = {
+    "PENDING": {"IN_REVIEW", "NEEDS_MORE_DATA", "APPROVED_FOR_OUTREACH", "DECLINED_INELIGIBLE"},
+    "IN_REVIEW": {"NEEDS_MORE_DATA", "APPROVED_FOR_OUTREACH", "DECLINED_INELIGIBLE"},
+    "NEEDS_MORE_DATA": {"IN_REVIEW", "APPROVED_FOR_OUTREACH", "DECLINED_INELIGIBLE"},
+    "APPROVED_FOR_OUTREACH": set(),  # Terminal; requires explicit admin reopen
+    "DECLINED_INELIGIBLE": set(),  # Terminal; requires explicit admin reopen
+}
+
+
+def _serialize_review(item: HumanReviewItem) -> HumanReviewItemSchema:
+    return HumanReviewItemSchema(
+        id=item.id,
+        screening_run_id=item.screening_run_id,
+        patient_id=item.patient_id,
+        nct_id=item.nct_id,
+        protocol_version_id=item.protocol_version_id,
+        trigger_reasons=item.trigger_reasons or [],
+        status=item.status,
+        previous_status=item.previous_status,
+        version=int(item.version),
+        assigned_role=item.assigned_role,
+        claimed_by_subject=item.claimed_by_subject,
+        claimed_at=item.claimed_at,
+        reviewer_subject=item.reviewer_subject,
+        reviewer_notes=item.reviewer_notes,
+        decision_history=item.decision_history or [],
+        reviewed_at=item.reviewed_at,
+        created_at=item.created_at,
+    )
+
+
 @api_router.get("/reviews", response_model=list[HumanReviewItemSchema], tags=["Human Review"])
 def list_human_reviews(
     status_filter: str | None = Query(default=None),
@@ -815,23 +907,92 @@ def list_human_reviews(
         stmt = stmt.where(HumanReviewItem.status == status_filter.upper())
     stmt = stmt.order_by(HumanReviewItem.created_at.desc()).limit(limit)
     rows = db.execute(stmt).scalars().all()
-    return [
-        HumanReviewItemSchema(
-            id=r.id,
-            screening_run_id=r.screening_run_id,
-            patient_id=r.patient_id,
-            nct_id=r.nct_id,
-            protocol_version_id=r.protocol_version_id,
-            trigger_reasons=r.trigger_reasons or [],
-            status=r.status,
-            assigned_role=r.assigned_role,
-            reviewer_subject=r.reviewer_subject,
-            reviewer_notes=r.reviewer_notes,
-            reviewed_at=r.reviewed_at,
-            created_at=r.created_at,
+    return [_serialize_review(r) for r in rows]
+
+
+@api_router.post("/reviews/{review_id}/claim", response_model=HumanReviewItemSchema, tags=["Human Review"])
+def claim_review_item(
+    review_id: UUID,
+    req: ReviewClaimRequest,
+    principal: AuthenticatedPrincipal = Depends(require_roles(Role.CLINICIAN_REVIEWER, Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> HumanReviewItemSchema:
+    item = (
+        db.execute(select(HumanReviewItem).where(HumanReviewItem.id == review_id).with_for_update())
+        .scalar_one_or_none()
+    )
+    if item is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review item not found.")
+
+    if int(item.version) != req.expected_version:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Concurrent modification conflict on review {review_id}: "
+                f"expected version {req.expected_version}, current version {item.version}."
+            ),
         )
-        for r in rows
-    ]
+
+    if item.status == "IN_REVIEW":
+        if item.claimed_by_subject == principal.subject:
+            return _serialize_review(item)
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Review item is already claimed in IN_REVIEW by '{item.claimed_by_subject}'.",
+        )
+
+    if "IN_REVIEW" not in ALLOWED_REVIEW_TRANSITIONS.get(item.status, set()):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Cannot claim review item in terminal status '{item.status}'. Admin reopen is required.",
+        )
+
+    now = datetime.now(UTC)
+    prior_status = item.status
+    next_version = int(item.version) + 1
+    history = list(item.decision_history or [])
+    history.append(
+        {
+            "event": "CLAIMED_FOR_REVIEW",
+            "from_status": prior_status,
+            "to_status": "IN_REVIEW",
+            "actor_subject": principal.subject,
+            "actor_role": principal.role.value,
+            "version": next_version,
+            "timestamp": now.isoformat(),
+        }
+    )
+
+    item.previous_status = prior_status
+    item.status = "IN_REVIEW"
+    item.claimed_by_subject = principal.subject
+    item.claimed_at = now
+    item.version = next_version
+    item.decision_history = history
+
+    try:
+        record_audit_event(
+            db,
+            event_type="HUMAN_REVIEW_CLAIMED",
+            actor_subject=principal.subject,
+            actor_role=principal.role.value,
+            resource_type="human_review_item",
+            resource_id=str(item.id),
+            outcome="SUCCESS",
+            details={
+                "screening_run_id": str(item.screening_run_id),
+                "nct_id": item.nct_id,
+                "from_status": prior_status,
+                "to_status": "IN_REVIEW",
+                "version": next_version,
+            },
+        )
+        db.commit()
+    except AuditPersistenceError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
+
+    return _serialize_review(item)
 
 
 @api_router.post("/reviews/{review_id}/decision", response_model=HumanReviewItemSchema, tags=["Human Review"])
@@ -841,14 +1002,71 @@ def submit_review_decision(
     principal: AuthenticatedPrincipal = Depends(require_roles(Role.CLINICIAN_REVIEWER, Role.ADMIN)),
     db: Session = Depends(get_db),
 ) -> HumanReviewItemSchema:
-    item = db.execute(select(HumanReviewItem).where(HumanReviewItem.id == review_id)).scalar_one_or_none()
+    item = (
+        db.execute(select(HumanReviewItem).where(HumanReviewItem.id == review_id).with_for_update())
+        .scalar_one_or_none()
+    )
     if item is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review item not found.")
 
+    if int(item.version) != req.expected_version:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Concurrent modification conflict on review {review_id}: "
+                f"expected version {req.expected_version}, current version {item.version}."
+            ),
+        )
+
+    allowed_targets = ALLOWED_REVIEW_TRANSITIONS.get(item.status, set())
+    if req.decision not in allowed_targets:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Invalid state transition from '{item.status}' to '{req.decision}'. "
+                "Finalized decisions cannot be overwritten without an audited admin reopen."
+            ),
+        )
+
+    # Protect active reviewer ownership against unauthorized cross-reviewer overwrite
+    if (
+        item.status == "IN_REVIEW"
+        and item.claimed_by_subject
+        and item.claimed_by_subject != principal.subject
+        and principal.role != Role.ADMIN
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                f"Review item is actively claimed by '{item.claimed_by_subject}'. "
+                "Another clinician cannot overwrite this in-progress review."
+            ),
+        )
+
+    now = datetime.now(UTC)
+    prior_status = item.status
+    next_version = int(item.version) + 1
+    history = list(item.decision_history or [])
+    history.append(
+        {
+            "event": "DECISION_SUBMITTED",
+            "from_status": prior_status,
+            "to_status": req.decision,
+            "actor_subject": principal.subject,
+            "actor_role": principal.role.value,
+            "version": next_version,
+            "timestamp": now.isoformat(),
+            "notes": req.reviewer_notes,
+        }
+    )
+
+    item.previous_status = prior_status
     item.status = req.decision
     item.reviewer_subject = principal.subject
     item.reviewer_notes = req.reviewer_notes
-    item.reviewed_at = datetime.now(UTC)
+    item.reviewed_at = now
+    item.version = next_version
+    item.decision_history = history
 
     try:
         record_audit_event(
@@ -862,7 +1080,9 @@ def submit_review_decision(
             details={
                 "screening_run_id": str(item.screening_run_id),
                 "nct_id": item.nct_id,
+                "from_status": prior_status,
                 "decision": req.decision,
+                "version": next_version,
                 "reviewer_notes": req.reviewer_notes,
             },
         )
@@ -871,24 +1091,90 @@ def submit_review_decision(
         db.rollback()
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
-    return HumanReviewItemSchema(
-        id=item.id,
-        screening_run_id=item.screening_run_id,
-        patient_id=item.patient_id,
-        nct_id=item.nct_id,
-        protocol_version_id=item.protocol_version_id,
-        trigger_reasons=item.trigger_reasons or [],
-        status=item.status,
-        assigned_role=item.assigned_role,
-        reviewer_subject=item.reviewer_subject,
-        reviewer_notes=item.reviewer_notes,
-        reviewed_at=item.reviewed_at,
-        created_at=item.created_at,
+    return _serialize_review(item)
+
+
+@api_router.post("/reviews/{review_id}/reopen", response_model=HumanReviewItemSchema, tags=["Human Review"])
+def reopen_finalized_review(
+    review_id: UUID,
+    req: ReviewReopenRequest,
+    principal: AuthenticatedPrincipal = Depends(require_roles(Role.ADMIN)),
+    db: Session = Depends(get_db),
+) -> HumanReviewItemSchema:
+    item = (
+        db.execute(select(HumanReviewItem).where(HumanReviewItem.id == review_id).with_for_update())
+        .scalar_one_or_none()
     )
+    if item is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review item not found.")
+
+    if int(item.version) != req.expected_version:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                f"Concurrent modification conflict on review {review_id}: "
+                f"expected version {req.expected_version}, current version {item.version}."
+            ),
+        )
+
+    if item.status not in {"APPROVED_FOR_OUTREACH", "DECLINED_INELIGIBLE"}:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Only finalized review items can be reopened (current status: '{item.status}').",
+        )
+
+    now = datetime.now(UTC)
+    prior_status = item.status
+    next_version = int(item.version) + 1
+    history = list(item.decision_history or [])
+    history.append(
+        {
+            "event": "ADMIN_REOPENED",
+            "from_status": prior_status,
+            "to_status": "IN_REVIEW",
+            "actor_subject": principal.subject,
+            "actor_role": principal.role.value,
+            "version": next_version,
+            "timestamp": now.isoformat(),
+            "notes": req.reopen_reason,
+        }
+    )
+
+    item.previous_status = prior_status
+    item.status = "IN_REVIEW"
+    item.claimed_by_subject = principal.subject
+    item.claimed_at = now
+    item.version = next_version
+    item.decision_history = history
+
+    try:
+        record_audit_event(
+            db,
+            event_type="HUMAN_REVIEW_ADMIN_REOPENED",
+            actor_subject=principal.subject,
+            actor_role=principal.role.value,
+            resource_type="human_review_item",
+            resource_id=str(item.id),
+            outcome="SUCCESS",
+            details={
+                "screening_run_id": str(item.screening_run_id),
+                "nct_id": item.nct_id,
+                "from_status": prior_status,
+                "to_status": "IN_REVIEW",
+                "version": next_version,
+                "reopen_reason": req.reopen_reason,
+            },
+        )
+        db.commit()
+    except AuditPersistenceError as exc:
+        db.rollback()
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
+
+    return _serialize_review(item)
 
 
 # ------------------------------------------------------------------------------
-# Audit History
+# Tamper-Evident Audit History
 # ------------------------------------------------------------------------------
 @api_router.get("/audit", response_model=list[AuditEventSchema], tags=["Audit"])
 def list_audit_events(
@@ -903,11 +1189,13 @@ def list_audit_events(
         stmt = stmt.where(AuditEvent.event_type == event_type.upper())
     if outcome:
         stmt = stmt.where(AuditEvent.outcome == outcome.upper())
-    stmt = stmt.order_by(AuditEvent.created_at.desc()).limit(limit)
+    stmt = stmt.order_by(AuditEvent.sequence_number.desc()).limit(limit)
     rows = db.execute(stmt).scalars().all()
     return [
         AuditEventSchema(
             id=ev.id,
+            sequence_number=int(ev.sequence_number),
+            hash_version=int(ev.hash_version),
             event_type=ev.event_type,
             actor_subject=ev.actor_subject,
             actor_role=ev.actor_role,
@@ -931,8 +1219,15 @@ def verify_audit_integrity(
     _: AuthenticatedPrincipal = Depends(require_roles(Role.AUDITOR, Role.CLINICIAN_REVIEWER, Role.ADMIN)),
     db: Session = Depends(get_db),
 ) -> AuditVerifyResponse:
-    valid, count = verify_audit_chain(db)
-    return AuditVerifyResponse(chain_valid=valid, event_count=count)
+    res = verify_audit_chain_detailed(db)
+    return AuditVerifyResponse(
+        chain_valid=res.chain_valid,
+        event_count=res.event_count,
+        storage_model=res.storage_model,
+        db_append_only_trigger_active=res.db_append_only_trigger_active,
+        first_invalid_sequence=res.first_invalid_sequence,
+        integrity_scope_note=res.integrity_scope_note,
+    )
 
 
 # ------------------------------------------------------------------------------
@@ -960,6 +1255,8 @@ def get_evaluation_results(
 
     latest_file_data = None
     for candidate_path in [
+        Path("/app/results/benchmark_corrected.json"),
+        Path("results/benchmark_corrected.json"),
         Path("/app/results/benchmark_latest.json"),
         Path("results/benchmark_latest.json"),
     ]:
@@ -970,8 +1267,21 @@ def get_evaluation_results(
             except Exception:
                 pass
 
+    baseline_file_data = None
+    for candidate_path in [
+        Path("/app/results/benchmark_test.json"),
+        Path("results/benchmark_test.json"),
+    ]:
+        if candidate_path.exists():
+            try:
+                baseline_file_data = json.loads(candidate_path.read_text(encoding="utf-8"))
+                break
+            except Exception:
+                pass
+
     return {
         "latest_benchmark_artifact": latest_file_data,
+        "baseline_benchmark_artifact": baseline_file_data,
         "stored_runs": serialized_db,
     }
 

@@ -22,6 +22,8 @@ import {
 import * as api from "@/lib/api";
 import type {
   AuditEventRecord,
+  AuditVerifyResult,
+  AuthConfigResponse,
   HumanReviewItem,
   MetricsSummaryResponse,
   PatientRecord,
@@ -37,9 +39,11 @@ import { CriterionStatusBadge, OutcomeBadge, ReviewStatusBadge } from "./StatusB
 type TabId = "workbench" | "reviews" | "protocols" | "audit" | "telemetry";
 
 export function ClinicalDashboard() {
-  // Auth & RBAC state
+  // Auth & RBAC state (strict dev vs production separation)
+  const [authConfig, setAuthConfig] = useState<AuthConfigResponse | null>(null);
   const [role, setRole] = useState<Role>("clinician_reviewer");
   const [token, setToken] = useState<string | null>(null);
+  const [oidcTokenInput, setOidcTokenInput] = useState<string>("");
   const [subject, setSubject] = useState<string>("dr.patel@demo.local");
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -59,9 +63,9 @@ export function ClinicalDashboard() {
   const [ingestOpen, setIngestOpen] = useState(false);
 
   // Search & Screening
-  const [retrievalMode, setRetrievalMode] = useState<"hybrid_rerank" | "hybrid_rrf" | "dense" | "bm25">(
-    "hybrid_rerank"
-  );
+  const [retrievalMode, setRetrievalMode] = useState<
+    "hybrid_adaptive" | "hybrid_rerank" | "hybrid_rrf" | "dense" | "bm25"
+  >("hybrid_adaptive");
   const [searchQuery, setSearchQuery] = useState("");
   const [topK, setTopK] = useState(5);
   const [searchCandidates, setSearchCandidates] = useState<TrialCandidate[]>([]);
@@ -78,26 +82,27 @@ export function ClinicalDashboard() {
   // Audit History
   const [auditEvents, setAuditEvents] = useState<AuditEventRecord[]>([]);
   const [auditOutcomeFilter, setAuditOutcomeFilter] = useState<string>("");
-  const [auditChainState, setAuditChainState] = useState<{ chain_valid: boolean; event_count: number } | null>(null);
+  const [auditChainState, setAuditChainState] = useState<AuditVerifyResult | null>(null);
 
   // Telemetry & Evaluations
   const [metricsSummary, setMetricsSummary] = useState<MetricsSummaryResponse | null>(null);
   const [evalPayload, setEvalPayload] = useState<{
     latest_benchmark_artifact: Record<string, unknown> | null;
+    baseline_benchmark_artifact?: Record<string, unknown> | null;
     stored_runs: Array<Record<string, unknown>>;
   } | null>(null);
 
-  const authenticate = useCallback(async (targetRole: Role) => {
-    const subjMap: Record<Role, string> = {
-      coordinator: "coord.miller@demo.local",
-      clinician_reviewer: "dr.patel@demo.local",
-      auditor: "audit.jones@demo.local",
-      admin: "admin.ops@demo.local",
+  const authenticateDevPersona = useCallback(async (targetRole: Role) => {
+    const devCreds: Record<Role, { username: string; password: string }> = {
+      coordinator: { username: "coord.miller@demo.local", password: "coord-demo-2026!" },
+      clinician_reviewer: { username: "dr.patel@demo.local", password: "reviewer-demo-2026!" },
+      auditor: { username: "audit.jones@demo.local", password: "auditor-demo-2026!" },
+      admin: { username: "admin.ops@demo.local", password: "admin-demo-2026!" },
     };
-    const sub = subjMap[targetRole];
+    const creds = devCreds[targetRole];
     try {
       setAuthError(null);
-      const res = await api.issueToken(sub, targetRole);
+      const res = await api.devLogin(creds.username, creds.password);
       setToken(res.access_token);
       setRole(res.role);
       setSubject(res.subject);
@@ -135,9 +140,19 @@ export function ClinicalDashboard() {
   );
 
   useEffect(() => {
-    authenticate("clinician_reviewer").then((tok) => {
-      if (tok) refreshCoreData(tok);
-    });
+    api
+      .fetchAuthConfig()
+      .then((cfg) => {
+        setAuthConfig(cfg);
+        if (cfg.dev_auth_enabled) {
+          authenticateDevPersona("clinician_reviewer").then((tok) => {
+            if (tok) refreshCoreData(tok);
+          });
+        }
+      })
+      .catch((err) => {
+        setAuthError(err instanceof Error ? err.message : "Failed to load auth configuration.");
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -154,9 +169,29 @@ export function ClinicalDashboard() {
   }, [activeTab, token, auditOutcomeFilter, reviewFilter]);
 
   async function handleRoleSwitch(nextRole: Role) {
-    const tok = await authenticate(nextRole);
+    if (!authConfig?.dev_auth_enabled) {
+      setAuthError("Demo persona switching is disabled in production Entra ID authentication mode.");
+      return;
+    }
+    const tok = await authenticateDevPersona(nextRole);
     if (tok) {
-      setBannerMsg({ kind: "info", text: `Switched active RBAC session to role '${nextRole}'.` });
+      setBannerMsg({ kind: "info", text: `Authenticated dev persona with server-bound role '${nextRole}'.` });
+    }
+  }
+
+  async function handleOidcTokenSignIn() {
+    const cleaned = oidcTokenInput.trim();
+    if (!cleaned) return;
+    try {
+      setAuthError(null);
+      const principal = await api.fetchCurrentPrincipal(cleaned);
+      setToken(cleaned);
+      setRole(principal.role);
+      setSubject(principal.subject);
+      setBannerMsg({ kind: "success", text: `Authenticated via ${principal.auth_provider} as ${principal.subject}.` });
+      refreshCoreData(cleaned);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : "OIDC token verification failed.");
     }
   }
 
@@ -237,17 +272,29 @@ export function ClinicalDashboard() {
     }
   }
 
+  async function handleClaimReview(review: HumanReviewItem) {
+    if (!token) return;
+    try {
+      await api.claimReview(token, review.id, review.version);
+      setBannerMsg({ kind: "info", text: `Claimed review ${review.id.slice(0, 8)} (now IN_REVIEW, v${review.version + 1}).` });
+      const revs = await api.fetchReviews(token, reviewFilter || undefined);
+      setReviews(revs);
+    } catch (err) {
+      setBannerMsg({ kind: "error", text: err instanceof Error ? err.message : "Unable to claim review." });
+    }
+  }
+
   async function handleReviewDecision(
-    reviewId: string,
+    review: HumanReviewItem,
     decision: "APPROVED_FOR_OUTREACH" | "DECLINED_INELIGIBLE" | "NEEDS_MORE_DATA"
   ) {
     if (!token) return;
     const notes =
-      (reviewNotesById[reviewId] || "").trim() ||
+      (reviewNotesById[review.id] || "").trim() ||
       `Clinician verification completed (${decision}) after reviewing criterion evidence.`;
     try {
-      await api.submitReviewDecision(token, reviewId, decision, notes);
-      setBannerMsg({ kind: "success", text: `Review ${reviewId.slice(0, 8)} marked ${decision}.` });
+      await api.submitReviewDecision(token, review.id, decision, notes, review.version);
+      setBannerMsg({ kind: "success", text: `Review ${review.id.slice(0, 8)} marked ${decision} (v${review.version + 1}).` });
       const [revs, metrics] = await Promise.all([
         api.fetchReviews(token, reviewFilter || undefined),
         api.fetchMetricsSummary(token),
@@ -256,6 +303,22 @@ export function ClinicalDashboard() {
       setMetricsSummary(metrics);
     } catch (err) {
       setBannerMsg({ kind: "error", text: err instanceof Error ? err.message : "Review submission denied." });
+    }
+  }
+
+  async function handleReopenReview(review: HumanReviewItem) {
+    if (!token) return;
+    const reason =
+      (reviewNotesById[review.id] || "").trim().length >= 10
+        ? (reviewNotesById[review.id] || "").trim()
+        : "Admin audited reopen requested after updated laboratory documentation arrived.";
+    try {
+      await api.reopenReview(token, review.id, review.version, reason);
+      setBannerMsg({ kind: "info", text: `Admin reopened review ${review.id.slice(0, 8)} to IN_REVIEW.` });
+      const revs = await api.fetchReviews(token, reviewFilter || undefined);
+      setReviews(revs);
+    } catch (err) {
+      setBannerMsg({ kind: "error", text: err instanceof Error ? err.message : "Reopen denied." });
     }
   }
 
@@ -304,19 +367,48 @@ export function ClinicalDashboard() {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-slate-400">Active Role:</span>
-            <select
-              aria-label="Switch active RBAC role"
-              value={role}
-              onChange={(e) => handleRoleSwitch(e.target.value as Role)}
-              className="rounded bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white"
-            >
-              <option value="clinician_reviewer">clinician_reviewer</option>
-              <option value="coordinator">coordinator</option>
-              <option value="auditor">auditor</option>
-              <option value="admin">admin</option>
-            </select>
-            <span className="text-slate-400 hidden sm:inline">({subject})</span>
+            {authConfig?.dev_auth_enabled ? (
+              <>
+                <span className="text-amber-300 font-medium">Dev Persona:</span>
+                <select
+                  aria-label="Switch active development persona"
+                  value={role}
+                  onChange={(e) => handleRoleSwitch(e.target.value as Role)}
+                  className="rounded bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-white"
+                >
+                  <option value="clinician_reviewer">clinician_reviewer (dr.patel)</option>
+                  <option value="coordinator">coordinator (coord.miller)</option>
+                  <option value="auditor">auditor (audit.jones)</option>
+                  <option value="admin">admin (admin.ops)</option>
+                </select>
+                <span className="text-slate-400 hidden sm:inline">({subject})</span>
+              </>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <span className="text-emerald-300 font-medium">Entra ID OIDC:</span>
+                {token ? (
+                  <span className="text-slate-200">
+                    {subject} ({role})
+                  </span>
+                ) : (
+                  <>
+                    <input
+                      type="password"
+                      placeholder="Paste Entra ID Bearer JWT"
+                      value={oidcTokenInput}
+                      onChange={(e) => setOidcTokenInput(e.target.value)}
+                      className="rounded bg-slate-800 border border-slate-700 px-2 py-0.5 text-xs text-white w-44"
+                    />
+                    <button
+                      onClick={handleOidcTokenSignIn}
+                      className="rounded bg-sky-700 px-2 py-0.5 text-xs text-white hover:bg-sky-600"
+                    >
+                      Sign In
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -576,10 +668,13 @@ export function ClinicalDashboard() {
                     aria-label="Retrieval mode"
                     value={retrievalMode}
                     onChange={(e) =>
-                      setRetrievalMode(e.target.value as "hybrid_rerank" | "hybrid_rrf" | "dense" | "bm25")
+                      setRetrievalMode(
+                        e.target.value as "hybrid_adaptive" | "hybrid_rerank" | "hybrid_rrf" | "dense" | "bm25"
+                      )
                     }
                     className="rounded-lg border border-slate-300 px-2.5 py-2 text-xs"
                   >
+                    <option value="hybrid_adaptive">Hybrid RRF + Adaptive Rerank</option>
                     <option value="hybrid_rerank">Hybrid RRF + Cross-Encoder</option>
                     <option value="hybrid_rrf">Hybrid RRF Only</option>
                     <option value="dense">Dense MedCPT Only</option>
@@ -799,7 +894,11 @@ export function ClinicalDashboard() {
                               <td className="py-2.5 text-[11px]">
                                 {ce.citation_verified ? (
                                   <span className="text-emerald-700 font-medium">
-                                    Verified ({ce.citation_chunk_id?.slice(0, 8) ?? "ver"})
+                                    Verified ({ce.citation_chunk_id?.slice(0, 8) ?? "ver"}
+                                    {ce.citation_char_start !== null && ce.citation_char_start !== undefined
+                                      ? ` [${ce.citation_char_start}:${ce.citation_char_end}]`
+                                      : ""}
+                                    )
                                   </span>
                                 ) : (
                                   <span className="text-rose-700 font-medium">Unverified</span>
@@ -835,9 +934,10 @@ export function ClinicalDashboard() {
                   className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
                 >
                   <option value="PENDING">PENDING</option>
+                  <option value="IN_REVIEW">IN_REVIEW</option>
+                  <option value="NEEDS_MORE_DATA">NEEDS_MORE_DATA</option>
                   <option value="APPROVED_FOR_OUTREACH">APPROVED_FOR_OUTREACH</option>
                   <option value="DECLINED_INELIGIBLE">DECLINED_INELIGIBLE</option>
-                  <option value="NEEDS_MORE_DATA">NEEDS_MORE_DATA</option>
                   <option value="">All statuses</option>
                 </select>
                 <button
@@ -856,7 +956,13 @@ export function ClinicalDashboard() {
                     <div className="flex items-center gap-2">
                       <span className="font-mono font-bold text-slate-900">{rev.nct_id}</span>
                       <ReviewStatusBadge status={rev.status} />
+                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                        v{rev.version}
+                      </span>
                       <span className="text-slate-500">Run {rev.screening_run_id.slice(0, 8)}</span>
+                      {rev.claimed_by_subject && (
+                        <span className="text-indigo-700 text-[11px]">Claimed: {rev.claimed_by_subject}</span>
+                      )}
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {rev.trigger_reasons.map((tr) => (
@@ -870,7 +976,7 @@ export function ClinicalDashboard() {
                     </div>
                   </div>
 
-                  {rev.status === "PENDING" ? (
+                  {["PENDING", "IN_REVIEW", "NEEDS_MORE_DATA"].includes(rev.status) ? (
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <input
                         type="text"
@@ -881,28 +987,49 @@ export function ClinicalDashboard() {
                         }
                         className="flex-1 min-w-[240px] rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
                       />
+                      {rev.status !== "IN_REVIEW" && (
+                        <button
+                          onClick={() => handleClaimReview(rev)}
+                          className="rounded-lg bg-indigo-700 text-white px-3 py-1.5 font-medium hover:bg-indigo-800"
+                        >
+                          Claim
+                        </button>
+                      )}
                       <button
-                        onClick={() => handleReviewDecision(rev.id, "APPROVED_FOR_OUTREACH")}
+                        onClick={() => handleReviewDecision(rev, "APPROVED_FOR_OUTREACH")}
                         className="rounded-lg bg-emerald-700 text-white px-3 py-1.5 font-medium hover:bg-emerald-800"
                       >
                         Approve Outreach
                       </button>
                       <button
-                        onClick={() => handleReviewDecision(rev.id, "NEEDS_MORE_DATA")}
+                        onClick={() => handleReviewDecision(rev, "NEEDS_MORE_DATA")}
                         className="rounded-lg bg-sky-700 text-white px-3 py-1.5 font-medium hover:bg-sky-800"
                       >
                         Request Labs
                       </button>
                       <button
-                        onClick={() => handleReviewDecision(rev.id, "DECLINED_INELIGIBLE")}
+                        onClick={() => handleReviewDecision(rev, "DECLINED_INELIGIBLE")}
                         className="rounded-lg bg-rose-700 text-white px-3 py-1.5 font-medium hover:bg-rose-800"
                       >
                         Decline
                       </button>
                     </div>
                   ) : (
-                    <div className="text-slate-600 bg-slate-50 rounded-lg p-2.5 border border-slate-200">
-                      <strong>Reviewer:</strong> {rev.reviewer_subject} · <strong>Notes:</strong> {rev.reviewer_notes}
+                    <div className="space-y-2">
+                      <div className="text-slate-600 bg-slate-50 rounded-lg p-2.5 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <strong>Reviewer:</strong> {rev.reviewer_subject} · <strong>Notes:</strong>{" "}
+                          {rev.reviewer_notes}
+                        </div>
+                        {role === "admin" && (
+                          <button
+                            onClick={() => handleReopenReview(rev)}
+                            className="rounded bg-amber-700 text-white px-2.5 py-1 text-[11px] font-medium hover:bg-amber-800"
+                          >
+                            Admin Reopen
+                          </button>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -971,10 +1098,13 @@ export function ClinicalDashboard() {
           <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">10. Immutable Hash-Chained Audit History</h2>
+                <h2 className="text-base font-semibold text-slate-900">
+                  10. Tamper-Evident Append-Only Audit History
+                </h2>
                 <p className="text-xs text-slate-500">
-                  Every authentication event, ingestion, screening batch, access denial, and review decision is chained
-                  via SHA-256.
+                  Every authentication event, ingestion, screening batch, access denial, and review transition is
+                  sequence-numbered, hash-chained via SHA-256, and protected by PostgreSQL append-only triggers
+                  (tamper-evident; external WORM storage required for true immutability).
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -999,14 +1129,21 @@ export function ClinicalDashboard() {
 
             {auditChainState && (
               <div
-                className={`rounded-lg border p-3 text-xs font-medium ${
+                className={`rounded-lg border p-3 text-xs space-y-1 ${
                   auditChainState.chain_valid
                     ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                     : "bg-rose-50 border-rose-200 text-rose-800"
                 }`}
               >
-                Hash Chain Integrity: {auditChainState.chain_valid ? "VALID" : "TAMPERING DETECTED"} across{" "}
-                {auditChainState.event_count} immutable events.
+                <div className="font-medium">
+                  Tamper-Evident Hash Chain Integrity:{" "}
+                  {auditChainState.chain_valid ? "VALID" : "TAMPERING DETECTED"} across{" "}
+                  {auditChainState.event_count} append-only events (DB Trigger:{" "}
+                  {auditChainState.db_append_only_trigger_active ? "ACTIVE" : "INACTIVE"}).
+                </div>
+                {auditChainState.integrity_scope_note && (
+                  <div className="text-[11px] opacity-85">{auditChainState.integrity_scope_note}</div>
+                )}
               </div>
             )}
 
@@ -1151,11 +1288,11 @@ export function ClinicalDashboard() {
             <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
               <div>
                 <h2 className="text-base font-semibold text-slate-900">
-                  12. Independent Retrieval & Eligibility Benchmark Dashboard
+                  12. Independent Retrieval, Eligibility & Complete Pipeline Benchmark (Configs A–G)
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Evaluated on independently adjudicated ground truth comparing Systems A through E with 95% bootstrap
-                  confidence intervals.
+                  Separated retrieval evaluation (A–E), isolated deterministic eligibility (F), and complete end-to-end
+                  screening pipeline (G, where missed eligible trials count as pipeline failures) with 95% CIs.
                 </p>
               </div>
 
@@ -1188,21 +1325,23 @@ export function ClinicalDashboard() {
                           <td className="py-2.5 pr-3 font-semibold text-slate-900">
                             {String(sysRow.label || sysRow.system_id)}
                           </td>
-                          <td className="py-2.5 pr-3">{String(sysRow.recall_at_5 ?? "-")}</td>
-                          <td className="py-2.5 pr-3">{String(sysRow.recall_at_10 ?? "-")}</td>
-                          <td className="py-2.5 pr-3">{String(sysRow.precision_at_5 ?? "-")}</td>
-                          <td className="py-2.5 pr-3">{String(sysRow.mrr ?? "-")}</td>
+                          <td className="py-2.5 pr-3">{sysRow.recall_at_5 !== null && sysRow.recall_at_5 !== undefined ? String(sysRow.recall_at_5) : "N/A"}</td>
+                          <td className="py-2.5 pr-3">{sysRow.recall_at_10 !== null && sysRow.recall_at_10 !== undefined ? String(sysRow.recall_at_10) : "N/A"}</td>
+                          <td className="py-2.5 pr-3">{sysRow.precision_at_5 !== null && sysRow.precision_at_5 !== undefined ? String(sysRow.precision_at_5) : "N/A"}</td>
+                          <td className="py-2.5 pr-3">{sysRow.mrr !== null && sysRow.mrr !== undefined ? String(sysRow.mrr) : "N/A"}</td>
                           <td className="py-2.5 pr-3 font-semibold text-sky-800">
-                            {String(sysRow.eligibility_f1 ?? "-")}
+                            {sysRow.eligibility_f1 !== null && sysRow.eligibility_f1 !== undefined ? String(sysRow.eligibility_f1) : "N/A"}
                           </td>
                           <td className="py-2.5 pr-3 text-rose-700">
-                            {String(sysRow.false_eligibility_rate ?? "-")}
+                            {sysRow.false_eligibility_rate !== null && sysRow.false_eligibility_rate !== undefined ? String(sysRow.false_eligibility_rate) : "N/A"}
                           </td>
-                          <td className="py-2.5 pr-3">{String(sysRow.false_negative_rate ?? "-")}</td>
+                          <td className="py-2.5 pr-3">{sysRow.false_negative_rate !== null && sysRow.false_negative_rate !== undefined ? String(sysRow.false_negative_rate) : "N/A"}</td>
                           <td className="py-2.5 pr-3">
-                            {String(sysRow.abstention_precision ?? "-")} / {String(sysRow.abstention_recall ?? "-")}
+                            {sysRow.abstention_precision !== null && sysRow.abstention_precision !== undefined
+                              ? `${String(sysRow.abstention_precision)} / ${String(sysRow.abstention_recall ?? "-")}`
+                              : "N/A"}
                           </td>
-                          <td className="py-2.5 pr-3">{String(sysRow.citation_validity ?? "-")}</td>
+                          <td className="py-2.5 pr-3">{sysRow.citation_validity !== null && sysRow.citation_validity !== undefined ? String(sysRow.citation_validity) : "N/A"}</td>
                           <td className="py-2.5">
                             {String(sysRow.p50_latency_ms ?? "-")} / {String(sysRow.p95_latency_ms ?? "-")}
                           </td>
