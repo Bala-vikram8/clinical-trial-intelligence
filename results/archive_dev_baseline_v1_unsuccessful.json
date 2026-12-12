@@ -1,0 +1,356 @@
+{
+  "run_name": "benchmark_dev_20261212_104505",
+  "generated_at": "2026-12-12T10:45:05.516204+00:00",
+  "dataset_split": "dev",
+  "corpus_protocol_count": 141,
+  "query_count": 14,
+  "pair_count": 26,
+  "embedding_provider": "medcpt",
+  "systems": [
+    {
+      "system_id": "A",
+      "label": "A. BM25 Retrieval (Lexical Baseline)",
+      "sample_sizes": {
+        "queries": 14,
+        "pairs": 26
+      },
+      "recall_at_5": 0.3214,
+      "recall_at_5_ci95": [
+        0.1786,
+        0.5
+      ],
+      "recall_at_10": 0.4643,
+      "recall_at_10_ci95": [
+        0.25,
+        0.6786
+      ],
+      "precision_at_5": 0.1143,
+      "mrr": 0.3126,
+      "mrr_ci95": [
+        0.1304,
+        0.5228
+      ],
+      "eligibility_precision": 0.1481,
+      "eligibility_recall": 0.1667,
+      "eligibility_f1": 0.1569,
+      "per_class": {
+        "POTENTIALLY_ELIGIBLE": {
+          "tp": 0,
+          "fp": 8,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "INELIGIBLE": {
+          "tp": 8,
+          "fp": 10,
+          "fn": 8,
+          "precision": 0.4444,
+          "recall": 0.5,
+          "f1": 0.4706
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "false_eligibility_rate": 0.3478,
+      "false_eligibility_numerator_denominator": "8/23",
+      "false_eligibility_ci95": [
+        0.1881,
+        0.5511
+      ],
+      "false_negative_rate": 1.0,
+      "false_negative_numerator_denominator": "3/3",
+      "abstention_precision": 0.0,
+      "abstention_recall": 0.0,
+      "citation_validity": 1.0,
+      "semantic_correctness": 0.0,
+      "answer_coverage": 1.0,
+      "p50_latency_ms": 20.17,
+      "p95_latency_ms": 93.8,
+      "concurrent_throughput_rps": 45.98
+    },
+    {
+      "system_id": "B",
+      "label": "B. Dense Semantic Retrieval (MedCPT)",
+      "sample_sizes": {
+        "queries": 14,
+        "pairs": 26
+      },
+      "recall_at_5": 0.6429,
+      "recall_at_5_ci95": [
+        0.4286,
+        0.8571
+      ],
+      "recall_at_10": 0.75,
+      "recall_at_10_ci95": [
+        0.5,
+        0.9286
+      ],
+      "precision_at_5": 0.2,
+      "mrr": 0.5893,
+      "mrr_ci95": [
+        0.3929,
+        0.7857
+      ],
+      "eligibility_precision": 0.2698,
+      "eligibility_recall": 0.3889,
+      "eligibility_f1": 0.2689,
+      "per_class": {
+        "POTENTIALLY_ELIGIBLE": {
+          "tp": 2,
+          "fp": 12,
+          "fn": 1,
+          "precision": 0.1429,
+          "recall": 0.6667,
+          "f1": 0.2353
+        },
+        "INELIGIBLE": {
+          "tp": 8,
+          "fp": 4,
+          "fn": 8,
+          "precision": 0.6667,
+          "recall": 0.5,
+          "f1": 0.5714
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "false_eligibility_rate": 0.5217,
+      "false_eligibility_numerator_denominator": "12/23",
+      "false_eligibility_ci95": [
+        0.3296,
+        0.7076
+      ],
+      "false_negative_rate": 0.3333,
+      "false_negative_numerator_denominator": "1/3",
+      "abstention_precision": 0.0,
+      "abstention_recall": 0.0,
+      "citation_validity": 1.0,
+      "semantic_correctness": 0.0,
+      "answer_coverage": 1.0,
+      "p50_latency_ms": 130.83,
+      "p95_latency_ms": 4610.49,
+      "concurrent_throughput_rps": 7.73
+    },
+    {
+      "system_id": "C",
+      "label": "C. Hybrid Retrieval (BM25 + MedCPT RRF)",
+      "sample_sizes": {
+        "queries": 14,
+        "pairs": 26
+      },
+      "recall_at_5": 0.5357,
+      "recall_at_5_ci95": [
+        0.3214,
+        0.7143
+      ],
+      "recall_at_10": 0.6429,
+      "recall_at_10_ci95": [
+        0.4286,
+        0.8214
+      ],
+      "precision_at_5": 0.1714,
+      "mrr": 0.5476,
+      "mrr_ci95": [
+        0.3393,
+        0.7619
+      ],
+      "eligibility_precision": 0.1905,
+      "eligibility_recall": 0.2361,
+      "eligibility_f1": 0.1821,
+      "per_class": {
+        "POTENTIALLY_ELIGIBLE": {
+          "tp": 1,
+          "fp": 13,
+          "fn": 2,
+          "precision": 0.0714,
+          "recall": 0.3333,
+          "f1": 0.1176
+        },
+        "INELIGIBLE": {
+          "tp": 6,
+          "fp": 6,
+          "fn": 10,
+          "precision": 0.5,
+          "recall": 0.375,
+          "f1": 0.4286
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "false_eligibility_rate": 0.5652,
+      "false_eligibility_numerator_denominator": "13/23",
+      "false_eligibility_ci95": [
+        0.3681,
+        0.7437
+      ],
+      "false_negative_rate": 0.6667,
+      "false_negative_numerator_denominator": "2/3",
+      "abstention_precision": 0.0,
+      "abstention_recall": 0.0,
+      "citation_validity": 1.0,
+      "semantic_correctness": 0.0,
+      "answer_coverage": 1.0,
+      "p50_latency_ms": 184.26,
+      "p95_latency_ms": 393.9,
+      "concurrent_throughput_rps": 7.4
+    },
+    {
+      "system_id": "D",
+      "label": "D. Hybrid RRF + Cross-Encoder Reranking",
+      "sample_sizes": {
+        "queries": 14,
+        "pairs": 26
+      },
+      "recall_at_5": 0.3571,
+      "recall_at_5_ci95": [
+        0.2143,
+        0.5357
+      ],
+      "recall_at_10": 0.75,
+      "recall_at_10_ci95": [
+        0.5357,
+        0.9286
+      ],
+      "precision_at_5": 0.1143,
+      "mrr": 0.337,
+      "mrr_ci95": [
+        0.1893,
+        0.4964
+      ],
+      "eligibility_precision": 0.1961,
+      "eligibility_recall": 0.2083,
+      "eligibility_f1": 0.202,
+      "per_class": {
+        "POTENTIALLY_ELIGIBLE": {
+          "tp": 0,
+          "fp": 9,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "INELIGIBLE": {
+          "tp": 10,
+          "fp": 7,
+          "fn": 6,
+          "precision": 0.5882,
+          "recall": 0.625,
+          "f1": 0.6061
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 7,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "false_eligibility_rate": 0.3913,
+      "false_eligibility_numerator_denominator": "9/23",
+      "false_eligibility_ci95": [
+        0.2216,
+        0.5921
+      ],
+      "false_negative_rate": 1.0,
+      "false_negative_numerator_denominator": "3/3",
+      "abstention_precision": 0.0,
+      "abstention_recall": 0.0,
+      "citation_validity": 1.0,
+      "semantic_correctness": 0.0,
+      "answer_coverage": 1.0,
+      "p50_latency_ms": 11692.44,
+      "p95_latency_ms": 14104.51,
+      "concurrent_throughput_rps": 0.09
+    },
+    {
+      "system_id": "E",
+      "label": "E. Hybrid + Reranking + Deterministic Eligibility",
+      "sample_sizes": {
+        "queries": 14,
+        "pairs": 26
+      },
+      "recall_at_5": 0.3571,
+      "recall_at_5_ci95": [
+        0.2143,
+        0.5357
+      ],
+      "recall_at_10": 0.75,
+      "recall_at_10_ci95": [
+        0.5357,
+        0.9286
+      ],
+      "precision_at_5": 0.1143,
+      "mrr": 0.337,
+      "mrr_ci95": [
+        0.1893,
+        0.4964
+      ],
+      "eligibility_precision": 0.9328,
+      "eligibility_recall": 0.8413,
+      "eligibility_f1": 0.8756,
+      "per_class": {
+        "POTENTIALLY_ELIGIBLE": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8
+        },
+        "INELIGIBLE": {
+          "tp": 16,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9412,
+          "recall": 1.0,
+          "f1": 0.9697
+        },
+        "INSUFFICIENT_EVIDENCE": {
+          "tp": 6,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.8571,
+          "recall": 0.8571,
+          "f1": 0.8571
+        }
+      },
+      "false_eligibility_rate": 0.0,
+      "false_eligibility_numerator_denominator": "0/23",
+      "false_eligibility_ci95": [
+        0.0,
+        0.1431
+      ],
+      "false_negative_rate": 0.0,
+      "false_negative_numerator_denominator": "0/3",
+      "abstention_precision": 0.8571,
+      "abstention_recall": 0.8571,
+      "citation_validity": 1.0,
+      "semantic_correctness": 0.9231,
+      "answer_coverage": 1.0,
+      "p50_latency_ms": 12512.79,
+      "p95_latency_ms": 15048.16,
+      "concurrent_throughput_rps": 0.1
+    }
+  ]
+}

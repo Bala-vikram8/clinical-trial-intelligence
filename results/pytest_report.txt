@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, langsmith-0.16.12, asyncio-1.5.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 18 items
+
+tests/test_eligibility_unit.py::test_clinical_negation_inclusion_vs_exclusion PASSED [  5%]
+tests/test_eligibility_unit.py::test_numeric_boundary_and_string_order_safety PASSED [ 11%]
+tests/test_eligibility_unit.py::test_strict_greater_than_vs_inclusive_boundary PASSED [ 16%]
+tests/test_eligibility_unit.py::test_bmi_parsing_and_imperial_unit_normalization PASSED [ 22%]
+tests/test_eligibility_unit.py::test_missing_lab_triggers_insufficient_evidence_never_false_negative PASSED [ 27%]
+tests/test_eligibility_unit.py::test_unsupported_criterion_triggers_human_review_and_citation_verification PASSED [ 33%]
+tests/test_eligibility_unit.py::test_temporal_washout_and_duration_constraints PASSED [ 38%]
+tests/test_eligibility_unit.py::test_untrusted_text_sanitization PASSED  [ 44%]
+tests/test_incidents.py::test_incident_01_clinical_negation_reproduction_and_fix PASSED [ 50%]
+tests/test_incidents.py::test_incident_02_missing_lab_reproduction_and_fix PASSED [ 55%]
+tests/test_incidents.py::test_incident_03_numeric_boundary_reproduction_and_fix PASSED [ 61%]
+tests/test_incidents.py::test_incident_04_bmi_parsing_and_unit_reproduction_and_fix PASSED [ 66%]
+tests/test_incidents.py::test_incident_05_retrieval_cutoff_and_synonym_recovery PASSED [ 72%]
+tests/test_incidents.py::test_incident_06_unsupported_criterion_never_silently_dropped PASSED [ 77%]
+tests/test_incidents.py::test_incident_07_fabricated_citation_rejected PASSED [ 83%]
+tests/test_incidents.py::test_incident_08_09_10_security_embedding_and_audit_fail_closed PASSED [ 88%]
+tests/test_security_and_api.py::test_api_end_to_end_versioning_review_and_audit_chain PASSED [ 94%]
+tests/test_security_and_api.py::test_rate_limiter_enforces_429 PASSED    [100%]
+
+============================== 18 passed in 5.74s ==============================

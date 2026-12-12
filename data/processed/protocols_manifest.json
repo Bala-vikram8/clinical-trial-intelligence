@@ -1,0 +1,2177 @@
+{
+  "retrieved_at": "2026-12-12T10:09:40.804617+00:00",
+  "protocol_count": 139,
+  "protocols": [
+    {
+      "nct_id": "NCT02710448",
+      "title": "May Metformin be Used in Renal Failure?",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Renal Disorder Associated With Type II Diabetes Mellitus"
+      ],
+      "last_update_post_date": "2025-09-19",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 80.0,
+      "content_hash": "d999c6afee181fd1b06845f79343f47d6343b1414321cfa28848257800b9be34"
+    },
+    {
+      "nct_id": "NCT03615755",
+      "title": "Short Duration Hyperbaric Oxygen Therapy to Improve HbA1c, Leukocyte, and Serum Creatinine",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Hyperbaric Oxygen Therapy",
+        "Diabetic Foot Ulcer",
+        "Type II Diabetes Mellitus"
+      ],
+      "last_update_post_date": "2020-05-04",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "76f24c9c8310ec94c1b1dec683dfd3f89dd0edf1d92f529588d82c40a49d46c2"
+    },
+    {
+      "nct_id": "NCT03914326",
+      "title": "A Heart Disease Study of Semaglutide in Patients With Type 2 Diabetes",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Diabetes Mellitus, Type 2"
+      ],
+      "last_update_post_date": "2025-12-11",
+      "sex": "ALL",
+      "minimum_age_years": 50.0,
+      "maximum_age_years": null,
+      "content_hash": "10ada57c1e91a52c1e408a1e963c120125eb4eafe837983b7c4ac2357dc381be"
+    },
+    {
+      "nct_id": "NCT01038518",
+      "title": "Health2010-14: Monitoring Biomarkers of Chronic Diseases in the General Population",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Cardiovascular Disease",
+        "Type 2 Diabetes",
+        "Asthma",
+        "Allergy",
+        "Osteoporosis"
+      ],
+      "last_update_post_date": "2015-01-22",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 72.0,
+      "content_hash": "ced8878df0f730dfe45f1bf6c6966a10f020bb727a3ba25d0e0068cef3426f49"
+    },
+    {
+      "nct_id": "NCT07924618",
+      "title": "Ocular Changes in Patients Using Tirzepatide or Semaglutide",
+      "status": "RECRUITING",
+      "phase": null,
+      "conditions": [
+        "Type 2 Diabetes Mellitus",
+        "Obesity"
+      ],
+      "last_update_post_date": "2026-11-09",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "3d293d7cff405e5c5ce3ba3d86dbaa486cb236498a3357926ceded3e815f94a3"
+    },
+    {
+      "nct_id": "NCT01063374",
+      "title": "Low Glycemic Index Diet for Type 2 Diabetics",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Type 2 Diabetes"
+      ],
+      "last_update_post_date": "2016-09-14",
+      "sex": "ALL",
+      "minimum_age_years": 21.0,
+      "maximum_age_years": null,
+      "content_hash": "6a2b11e7d8f7be8d151491a1c4bd0897e52f97a652242b59ed9c6e11328fd9c2"
+    },
+    {
+      "nct_id": "NCT01051674",
+      "title": "A Very High Fiber Diet Versus a Low-carbohydrate Diet for Weight Loss",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Obesity",
+        "Type 2 Diabetes"
+      ],
+      "last_update_post_date": "2014-07-01",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "63f748609244def9961c4358e8512feb04212269e2e7c501eebc8dd70f430dcc"
+    },
+    {
+      "nct_id": "NCT06375460",
+      "title": "Real-time Engagement for Learning to Effectively Control Type 2 Diabetes",
+      "status": "RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "Diabetes Mellitus, Type 2",
+        "Lifestyle",
+        "Hyperglycemia",
+        "Physical Inactivity"
+      ],
+      "last_update_post_date": "2026-10-07",
+      "sex": "ALL",
+      "minimum_age_years": 14.0,
+      "maximum_age_years": 26.0,
+      "content_hash": "9b72e183b82615c8ae71c0914a45ebb728b302bf3584bae46582c3790ca007da"
+    },
+    {
+      "nct_id": "NCT07415720",
+      "title": "Artichoke By-products Rich in Hydroxycinnamic Acids and Mediterranean Diet for Type 2 Diabetes Prevention.",
+      "status": "RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "Diabete Type 2",
+        "Obesity & Overweight",
+        "Insulin Resistance Syndrome"
+      ],
+      "last_update_post_date": "2026-04-29",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "5754fbe6df32abfab2d0440d87131878c8e1193e0a1a4a5366f0df412c59b43d"
+    },
+    {
+      "nct_id": "NCT04639414",
+      "title": "Combined Active Treatment in Type 2 Diabetes With NASH",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Type 2 Diabetes",
+        "Non-alcoholic Steatohepatitis (NASH)",
+        "Non-alcoholic Fatty Liver Disease (NAFLD)"
+      ],
+      "last_update_post_date": "2026-07-08",
+      "sex": "ALL",
+      "minimum_age_years": 25.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "952e7050b641b7516ecd6290d8cef0544e7e3b8fbc437384018bc110336b134f"
+    },
+    {
+      "nct_id": "NCT01272804",
+      "title": "Multiple Dose Study Of PF-04937319 In Patients With Type 2 Diabetes",
+      "status": "COMPLETED",
+      "phase": "PHASE1",
+      "conditions": [
+        "Diabetes Mellitus, Type 2",
+        "NIDDM"
+      ],
+      "last_update_post_date": "2017-02-01",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "c8dc24d11c5d9f5b0cde3df9531f1aab66a171184e59dbc427eebfe4804bf0a4"
+    },
+    {
+      "nct_id": "NCT02957838",
+      "title": "Mitochondrial Effects of C18:0 Supplementation in Humans",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Alteration of Mitochondrial Membrane",
+        "Type2 Diabetes",
+        "Fatty Acid Deficiency"
+      ],
+      "last_update_post_date": "2017-11-27",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "bc12277c592a962705e68ce2ccdf323f4e8d05a47814237fb5a11afc6a1b1a94"
+    },
+    {
+      "nct_id": "NCT06481085",
+      "title": "To Evaluate Efficacy and Safety of HDM1002 Tablets in Adults With Type 2 Diabetes Mellitus",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Type 2 Diabetes"
+      ],
+      "last_update_post_date": "2025-07-28",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "4cd540fe9e435ea3a45ebe43f453001cc2b72beca566df01a40d49bcdadf4ac0"
+    },
+    {
+      "nct_id": "NCT00770835",
+      "title": "Efficacy and Safety of Pioglitazone in Treating Subjects With Vascular Complications Associated With Type 2 Diabetes Mellitus.",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Diabetes Mellitus"
+      ],
+      "last_update_post_date": "2011-07-12",
+      "sex": "ALL",
+      "minimum_age_years": 40.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "f1323b8ba1c8f223f6cb381e979ce840bdaacb40ec5598901136e2caa6002c54"
+    },
+    {
+      "nct_id": "NCT01327404",
+      "title": "Myelin, Glia and Depression in Type 2 Diabetes",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Depression",
+        "Diabetes Mellitus"
+      ],
+      "last_update_post_date": "2025-05-20",
+      "sex": "ALL",
+      "minimum_age_years": 30.0,
+      "maximum_age_years": 80.0,
+      "content_hash": "2aba0bc5d2f76ed560b56ba43574f7151ebaba2e08e394eeeefc2fb9294769bc"
+    },
+    {
+      "nct_id": "NCT01555008",
+      "title": "Study to Evaluate the Pharmacodynamic and Pharmacokinetic Effects of LX4211 in Subjects With Type 2 Diabetes and Renal Impairment",
+      "status": "COMPLETED",
+      "phase": "PHASE1",
+      "conditions": [
+        "Type 2 Diabetes Mellitus",
+        "Renal Impairment"
+      ],
+      "last_update_post_date": "2013-09-09",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 80.0,
+      "content_hash": "3eee2c229f7d30117592de53b7a73e6ea379f5c89cb89500110a088db1c74b8a"
+    },
+    {
+      "nct_id": "NCT00363948",
+      "title": "Controlled Study of MK-0431/ONO-5435 in Patients With Type 2 Diabetes Mellitus",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Type 2 Diabetes Mellitus"
+      ],
+      "last_update_post_date": "2012-06-13",
+      "sex": "ALL",
+      "minimum_age_years": 20.0,
+      "maximum_age_years": 74.0,
+      "content_hash": "ed03591f5917a15757c2eed8bcc5dd80419540867cf4837c71f731b989eaf905"
+    },
+    {
+      "nct_id": "NCT06989008",
+      "title": "Enhancing Diabetes Care: Exposome &Amp; Sensors",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Type 2 Diabetes"
+      ],
+      "last_update_post_date": "2026-11-23",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 65.0,
+      "content_hash": "a8790585d0c6b55d15a829848b536844274bb0d83928e702c876e46d0356c234"
+    },
+    {
+      "nct_id": "NCT03151343",
+      "title": "SGLT-2 Inhibitor and Myocardial Perfusion, Function and Metabolism in T2 DM Patients at High Cardiovascular Risk",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Type2 Diabetes Mellitus"
+      ],
+      "last_update_post_date": "2022-08-18",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "a01c1f025ba1d66e0b9ea6cc09db46460d3ea486d043c3e2fce9a60c1c870c09"
+    },
+    {
+      "nct_id": "NCT04601740",
+      "title": "A Research Study Looking at How Oral Semaglutide Works in People With Type 2 Diabetes in The Netherlands, as Part of Local Clinical Practice",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Diabetes Mellitus, Type 2"
+      ],
+      "last_update_post_date": "2025-09-24",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "08f755bfe62731d25657135cf9d76f968078c2dfb8f3a3ac49099b061aa2f4b4"
+    },
+    {
+      "nct_id": "NCT00720889",
+      "title": "Glucose Metabolism and Sleep in People With Family History of Type 2 Diabetes.",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Sleep",
+        "Insulin Resistance",
+        "Type 2 Diabetes"
+      ],
+      "last_update_post_date": "2013-09-05",
+      "sex": "ALL",
+      "minimum_age_years": 21.0,
+      "maximum_age_years": 40.0,
+      "content_hash": "dc7299c731be1ef3938efd2fdc88ecf73ca5baf4a4879c1175c110b9a4be1bd4"
+    },
+    {
+      "nct_id": "NCT04595968",
+      "title": "Electrical Vestibular Nerve Stimulation (VeNS) Compared to Sham Control As a Means of Improving Glycemic Control in Adults with Type 2 Diabetes Mellitus",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Type 2 Diabetes"
+      ],
+      "last_update_post_date": "2024-09-19",
+      "sex": "ALL",
+      "minimum_age_years": 22.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "d38c5ec4201cedccb4e8dedeb52db3184569a94242c1a4a8bd2b91223376e214"
+    },
+    {
+      "nct_id": "NCT00885118",
+      "title": "4 Weeks Treatment With Empagliflozin (BI 10773) in Japanese Type 2 Diabetic Patients (T2DM)",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Diabetes Mellitus, Type 2"
+      ],
+      "last_update_post_date": "2014-11-25",
+      "sex": "ALL",
+      "minimum_age_years": 20.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "80732c72b5206693596f611a45d20412a0de5a54dab97d0d0babbdc85ad4a3e2"
+    },
+    {
+      "nct_id": "NCT00124397",
+      "title": "Atorvastatin and Endothelial Function in Type 2 Diabetes Mellitus (ATTEND-Study)",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Type 2 Diabetes Mellitus"
+      ],
+      "last_update_post_date": "2005-08-05",
+      "sex": "ALL",
+      "minimum_age_years": 0.0,
+      "maximum_age_years": null,
+      "content_hash": "f619e4c8fccc0cb61582877e547bedbc1a852740f667ba4b6599855381ca1f40"
+    },
+    {
+      "nct_id": "NCT00629213",
+      "title": "Metabolic Syndrome Risk Factor in IGT: STOP-NIDDM Trial",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Metabolic Syndrome"
+      ],
+      "last_update_post_date": "2008-03-07",
+      "sex": "ALL",
+      "minimum_age_years": 40.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "08ffa362f4e2dbb667d134adc9e90638bfb45fd3bc3b0628aefa2c9cdad7f2d2"
+    },
+    {
+      "nct_id": "NCT05122793",
+      "title": "\"HerzCheck\" - Detection of Early Heart Failure Using Telemedicine in Structurally Weak Regions",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "Heart Failure with Preserved Ejection Fraction"
+      ],
+      "last_update_post_date": "2025-03-06",
+      "sex": "ALL",
+      "minimum_age_years": 40.0,
+      "maximum_age_years": 69.0,
+      "content_hash": "9f63b66c44d8b042f81bc94e7d726da0239f2861abceefc161cb6a2af1bdd1d2"
+    },
+    {
+      "nct_id": "NCT06526884",
+      "title": "Quasi-Randomized Evaluation of the UCLA Next Day Clinic (NDC)",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Pneumonia",
+        "Syncope",
+        "Congestive Heart Failure",
+        "Cellulitis",
+        "Pyelonephritis",
+        "AKI - Acute Kidney Injury",
+        "Diabetic Foot Infection",
+        "Osteomyelitis"
+      ],
+      "last_update_post_date": "2026-05-18",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "1d2898c85f1412731d33784b1e388ac6472d1af956d28142c59f9884d7d4e22c"
+    },
+    {
+      "nct_id": "NCT00524433",
+      "title": "Tezosentan in the Treatment of Acute Heart Failure",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Acute Heart Failure",
+        "Acute Decompensation of Chronic Heart Failure",
+        "New Onset of Heart Failure"
+      ],
+      "last_update_post_date": "2018-07-10",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "97f09e855549b622c4b799b5fbc80e884e3e5dc1b4c252fb2d21be8a244fb772"
+    },
+    {
+      "nct_id": "NCT04966104",
+      "title": "ODYSSEE-vCHAT Pilot Trial for Heart Failure",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Heart Failure"
+      ],
+      "last_update_post_date": "2024-12-19",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "8135c304cbcf506ced5a10e87e1fc1723f0f5a22d94e32444bfc2f2cc110d115"
+    },
+    {
+      "nct_id": "NCT02099448",
+      "title": "Correlation of Non-invasive Assessment, Using C.A 2.0 Device, Versus Invasive Assessment of LVEDP",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Heart Failure"
+      ],
+      "last_update_post_date": "2016-02-09",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 80.0,
+      "content_hash": "3ca880582b34995f3255b4a9d381758d784039b3e60c3cf23a92b99c3472da47"
+    },
+    {
+      "nct_id": "NCT05377190",
+      "title": "Continuum: Digital Health to Manage Heart Failure Outpatients",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Heart Failure",
+        "Chronic Heart Failure"
+      ],
+      "last_update_post_date": "2024-08-09",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "b568206eef2299eeaa87eff56e86d605bd84bdf0500eb32b7bdaf0aa446660f9"
+    },
+    {
+      "nct_id": "NCT05939089",
+      "title": "Cardiovascular Assessment of Pediatric Cancer Survivors",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Left Ventricular Dysfunction",
+        "Heart Failure"
+      ],
+      "last_update_post_date": "2023-07-11",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "b043f6089e13d90c78491ffcc8e76fe2750bbd026ddf59aad8c5955125462e06"
+    },
+    {
+      "nct_id": "NCT01334268",
+      "title": "RESOLUTE China RCT",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Ischemic Heart Disease",
+        "Stenotic Coronary Lesion",
+        "Cardiovascular Diseases",
+        "Arteriosclerosis",
+        "Coronary Artery Disease"
+      ],
+      "last_update_post_date": "2017-10-18",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "785a3775683c8ff8d3b47928bf746f609c62e2776420381f4a13fcafefc8b7a3"
+    },
+    {
+      "nct_id": "NCT01235182",
+      "title": "Ultrasound in Acute Dyspnea in the Field",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Heart Failure",
+        "COPD",
+        "Asthma"
+      ],
+      "last_update_post_date": "2010-11-05",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "4b4d5ecfac5f4b0a268abd89fade9c1d0ffd69fa782f52f3b247e21a7f6627f2"
+    },
+    {
+      "nct_id": "NCT04278404",
+      "title": "Pharmacokinetics, Pharmacodynamics, and Safety Profile of Understudied Drugs Administered to Children Per Standard of Care (POPS)",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "phase": null,
+      "conditions": [
+        "Coronavirus Infection (COVID-19)",
+        "Pulmonary Arterial Hypertension",
+        "Urinary Tract Infections in Children",
+        "Hypertension",
+        "Pain",
+        "Hyperphosphatemia",
+        "Primary Hyperaldosteronism",
+        "Edema",
+        "Hypokalemia",
+        "Heart Failure",
+        "Hemophilia",
+        "Menorrhagia",
+        "Insomnia",
+        "Pneumonia",
+        "Skin Infection",
+        "Arrythmia",
+        "Asthma in Children",
+        "Bronchopulmonary Dysplasia",
+        "Adrenal Insufficiency",
+        "Fibrinolysis; Hemorrhage",
+        "Attention Deficit Hyperactivity Disorder",
+        "Multisystem Inflammatory Syndrome in Children (MIS-C)",
+        "Kawasaki Disease",
+        "Coagulation Disorder",
+        "Down Syndrome"
+      ],
+      "last_update_post_date": "2026-12-11",
+      "sex": "ALL",
+      "minimum_age_years": 0.0,
+      "maximum_age_years": 20.0,
+      "content_hash": "73e58a9a41d1fbfbd3df8157e9f4ad12f7f13e9925c528ca380b21355e195b9a"
+    },
+    {
+      "nct_id": "NCT01166347",
+      "title": "The HeartWare\u2122 Ventricular Assist System as Destination Therapy of Advanced Heart Failure: the ENDURANCE Trial",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Chronic Heart Failure"
+      ],
+      "last_update_post_date": "2018-09-06",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "0472c1fcd373dac35478d92c9be4ec0b919624a8ee63626fe02cb0750f67d288"
+    },
+    {
+      "nct_id": "NCT05320276",
+      "title": "Predictors of Non-accESs to therapeutiC EducAtion Programs Among Patients With Type 2 Diabetes, and/or Asthma, and/or Chronic Heart Failure in an Emergency Setting",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Therapeutic Education Program",
+        "Emergencies",
+        "Diabetes",
+        "Asthma",
+        "Heart Failure"
+      ],
+      "last_update_post_date": "2023-04-27",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "84a044998dbafe3ccea63753f23e079727b90f154cf7e18cd03263d51e0d4b25"
+    },
+    {
+      "nct_id": "NCT06907017",
+      "title": "CorWave LVAS FIH Study",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "Advanced Heart Failure"
+      ],
+      "last_update_post_date": "2026-12-02",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "d9c75ef92baa8cea66a19cf1e7e54bf661eb1a47ab93a8d148a2ac1860a33459"
+    },
+    {
+      "nct_id": "NCT05760924",
+      "title": "Left Bundle Branch Pacing on Outcomes and Ventricular Remodeling in Biventricular CRT Nonresponders",
+      "status": "RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "Heart Failure",
+        "Left Bundle-Branch Block",
+        "Ischemic Cardiomyopathy",
+        "Non-ischemic Dilated Cardiomyopathy",
+        "Left Ventricular Dysfunction",
+        "Left Ventricle Remodeling"
+      ],
+      "last_update_post_date": "2024-11-22",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 80.0,
+      "content_hash": "78b1adbaa01f5bfa0b1b0f3a48fb2f16a38d1e1914a9c8a4df40177657114e38"
+    },
+    {
+      "nct_id": "NCT01390935",
+      "title": "SUrvey of Guideline Adherence for Treatment of Systolic Heart Failure in Real World",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Heart Failure, Congestive"
+      ],
+      "last_update_post_date": "2012-11-30",
+      "sex": "ALL",
+      "minimum_age_years": 20.0,
+      "maximum_age_years": null,
+      "content_hash": "cdb08a97a5c130039359ba3b40d380233f7e99330bc7e73079ab36dbb8a7a1f1"
+    },
+    {
+      "nct_id": "NCT03658174",
+      "title": "Upregulating the Nitric Oxide Pathway To Restore Autonomic Phenotype (UNTRAP).",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Heart Failure",
+        "Arrhythmia"
+      ],
+      "last_update_post_date": "2021-05-03",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "59787ac4a613c463391f368b6552b91b84cdaf1842935702031f9f98791af31c"
+    },
+    {
+      "nct_id": "NCT04533997",
+      "title": "Hypertonic Saline Therapy in Ambulatory Heart Failure Unit.",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Heart Failure"
+      ],
+      "last_update_post_date": "2023-11-09",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "2c3b0c9cfccbd07d6e0f7bc98b151e9209cbbee73264e08f0808b0b1d1fda1df"
+    },
+    {
+      "nct_id": "NCT01910233",
+      "title": "Registry of Patients With Acute Dyspnea in the Emergency Department",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Dyspnea",
+        "Heart Failure",
+        "COPD"
+      ],
+      "last_update_post_date": "2016-04-01",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "5b9c9e9bd82921f3ed6ff9202b85481828ff3c492a13407f4e59fc46d22b3876"
+    },
+    {
+      "nct_id": "NCT01510652",
+      "title": "More Options Available With a Quadripolar LV Lead pRovidE In-clinic Solutions to CRT Challenges",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Postoperative Cardiac Complication",
+        "Heart Failure",
+        "Left Ventricular Cardiac Dysfunction",
+        "Inappropriate Phrenic Nerve Stimulation",
+        "Perioperative/Postoperative Complications"
+      ],
+      "last_update_post_date": "2019-02-15",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "183ecfca957232fb59bab80f5f6ff5953e402c032a2f6ee7e67aed3950d153d8"
+    },
+    {
+      "nct_id": "NCT03438799",
+      "title": "COMMUNITY STUDY- A Study to Collect Information for the Cordio System",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Heart Failure"
+      ],
+      "last_update_post_date": "2026-11-06",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "5d3250398ed7d50c103e630aa547770c10ed7e64c3d4c1dd36ddfd516438cfd9"
+    },
+    {
+      "nct_id": "NCT00312884",
+      "title": "Home-HF: Evaluation of Patients With Heart Failure Using Home Telemonitoring",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Heart Failure"
+      ],
+      "last_update_post_date": "2016-05-30",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "cdb9b713f168a92ffeca0650e2555c3ddc12e9eead49ab682531b9627e53df3c"
+    },
+    {
+      "nct_id": "NCT00123955",
+      "title": "PIE II: Pharmacological Intervention in the Elderly II",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Diastolic Heart Failure",
+        "Heart Failure, Congestive"
+      ],
+      "last_update_post_date": "2019-02-27",
+      "sex": "ALL",
+      "minimum_age_years": 60.0,
+      "maximum_age_years": null,
+      "content_hash": "75282d1b3081ffd8e163b7e7fc0fe00611f3f034bace01210c962ddfd38823d4"
+    },
+    {
+      "nct_id": "NCT05299125",
+      "title": "Amivantamab, Lazertinib, and Pemetrexed for First-line Treatment of Recurrent/Metastatic Non-small Cell Lung Cancers With Epidermal Growth Factor Receptor Mutations",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Metastatic Non-small Cell Lung Cancers"
+      ],
+      "last_update_post_date": "2026-08-28",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "647c626136bf60f677d9feac258ae140e71383abce1b7f20418ffb508eec9039"
+    },
+    {
+      "nct_id": "NCT00415818",
+      "title": "Immunotherapy With TG4010 in Patients With Advanced Non-Small Cell Lung Cancer",
+      "status": "COMPLETED",
+      "phase": "PHASE2, PHASE3",
+      "conditions": [
+        "Carcinoma, Non-Small-Cell Lung"
+      ],
+      "last_update_post_date": "2014-07-16",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "d0a874d05ef744355f3652c2fcb9d8dd97d880b4d409d11b55c76a3bc8dd3a6e"
+    },
+    {
+      "nct_id": "NCT07660055",
+      "title": "Study of [177Lu]Lu-DWJ155 and [68Ga]Ga-DWJ155 in Patients With Solid Tumors",
+      "status": "RECRUITING",
+      "phase": "PHASE1",
+      "conditions": [
+        "Breast Cancer",
+        "Non-small Cell Lung Cancer (NSCLC)",
+        "Gastric/Gastroesophageal Junction (GEJ) Cancer",
+        "Bladder Cancer"
+      ],
+      "last_update_post_date": "2026-11-03",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "39502d0efab135a618e6077d9880b55d29562505f3823b548918b85d5e262758"
+    },
+    {
+      "nct_id": "NCT05033691",
+      "title": "A Study to Evaluate the Efficacy of Osimertinib With Early Intervention SRS Treatment Compared to the Continuation of Osimertinib Alone, in Patients With EGFR Mutated NSCLC and Asymptomatic Brain Metastases",
+      "status": "RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "NSCLC",
+        "EGFR Gene Mutation",
+        "EGF-R Positive Non-Small Cell Lung Cancer",
+        "Non-small Cell Lung Cancer",
+        "Brain Metastases"
+      ],
+      "last_update_post_date": "2021-09-05",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 120.0,
+      "content_hash": "7810cbb0ca0cb57b70c81967d80973dffa1328c486381d9a0201ef5b461f77de"
+    },
+    {
+      "nct_id": "NCT00075374",
+      "title": "Two Regimens of Docetaxel in Treating Patients Who Have Not Received Chemotherapy For Unresectable Stage IIIB or Stage IV Non-Small Cell Lung Cancer",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Lung Cancer"
+      ],
+      "last_update_post_date": "2014-01-16",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "49acdaf9c3b1f70f612500cd9aeb923536d04c2eb5e99946b190d714fa9912d9"
+    },
+    {
+      "nct_id": "NCT00387374",
+      "title": "Radiation Therapy, Bevacizumab, Paclitaxel, and Carboplatin in Treating Patients With Unresectable Stage IIIB or Stage IV Non-Small Cell Lung Cancer at High Risk for Hemoptysis Caused by Bevacizumab",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Adenosquamous Cell Lung Cancer",
+        "Drug/Agent Toxicity by Tissue/Organ",
+        "Hemoptysis",
+        "Squamous Cell Lung Cancer",
+        "Stage IIIB Non-small Cell Lung Cancer",
+        "Stage IV Non-small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2013-01-17",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "6a259b5948659108b318483fcfa10bbe923675fb7cb56d77413e59168f4591da"
+    },
+    {
+      "nct_id": "NCT00101413",
+      "title": "BAY43-9006 - Phase II Study in Non-Small Cell Lung Carcinoma (NSCLC)",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Cancer",
+        "Carcinoma, Non-Small Cell Lung"
+      ],
+      "last_update_post_date": "2013-10-30",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "42054a4f916144cceb50ec66aa4198f37fda0df9cbbfffa614aae8b6bc5c86b3"
+    },
+    {
+      "nct_id": "NCT06077760",
+      "title": "A Study of Intismeran Autogene (V940) Plus Pembrolizumab (MK-3475) Versus Placebo Plus Pembrolizumab in Participants With Non-small Cell Lung Cancer (V940-002)",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "phase": "PHASE3",
+      "conditions": [
+        "Non-small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2026-11-17",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "a02f6f004750db0a15e70a9265d2642531dda10e891795baf6a54c3dd4e3b6e9"
+    },
+    {
+      "nct_id": "NCT01827852",
+      "title": "AVAdeno Study: An Observational Study of First-Line Avastin (Bevacizumab) in Patients With Adenocarcinoma of the Lung",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Non-Squamous Non-Small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2017-07-28",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "812a8f43423d2807933f7e44c9ada886c0b20fa6e9cd2defdb5a0cdcdd3cd594"
+    },
+    {
+      "nct_id": "NCT06265285",
+      "title": "Comparison of In-Home Versus In-Clinic Administration of Subcutaneous Nivolumab Through Cancer CARE (Connected Access and Remote Expertise) Beyond Walls (CCBW) Program",
+      "status": "RECRUITING",
+      "phase": "PHASE2",
+      "conditions": [
+        "Advanced Esophageal Squamous Cell Carcinoma",
+        "Advanced Renal Cell Carcinoma",
+        "Clinical Stage II Esophageal Squamous Cell Carcinoma AJCC v8",
+        "Clinical Stage IIB Cutaneous Melanoma AJCC v8",
+        "Clinical Stage IIC Cutaneous Melanoma AJCC v8",
+        "Clinical Stage III Cutaneous Melanoma AJCC v8",
+        "Clinical Stage III Esophageal Squamous Cell Carcinoma AJCC v8",
+        "Clinical Stage IV Cutaneous Melanoma AJCC v8",
+        "Clinical Stage IV Esophageal Squamous Cell Carcinoma AJCC v8",
+        "Esophageal Carcinoma",
+        "Gastroesophageal Junction Adenocarcinoma",
+        "Hepatocellular Carcinoma",
+        "Locally Advanced Urothelial Carcinoma",
+        "Lung Non-Small Cell Carcinoma",
+        "Malignant Solid Neoplasm",
+        "Metastatic Colorectal Carcinoma",
+        "Metastatic Cutaneous Melanoma",
+        "Metastatic Esophageal Squamous Cell Carcinoma",
+        "Metastatic Head and Neck Squamous Cell Carcinoma",
+        "Metastatic Urothelial Carcinoma",
+        "Recurrent Esophageal Squamous Cell Carcinoma",
+        "Recurrent Head and Neck Squamous Cell Carcinoma",
+        "Renal Cell Carcinoma",
+        "Stage III Renal Cell Cancer AJCC v8",
+        "Stage IV Colorectal Cancer AJCC v8",
+        "Stage IV Cutaneous Squamous Cell Carcinoma of the Head and Neck AJCC v8",
+        "Stage IV Renal Cell Cancer AJCC v8",
+        "Unresectable Cutaneous Melanoma",
+        "Unresectable Esophageal Squamous Cell Carcinoma",
+        "Urothelial Carcinoma",
+        "Unresectable Urothelial Carcinoma"
+      ],
+      "last_update_post_date": "2026-12-07",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "8912fa5dbbe24e750489fdd4b37e57f7ab6cfe4efc1b8438db82f08ed9ba85f8"
+    },
+    {
+      "nct_id": "NCT01833143",
+      "title": "Bortezomib in KRAS-Mutant Non-Small Cell Lung Cancer in Never Smokers or Those With KRAS G12D",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Non-Small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2020-08-04",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "80e25dbede54f5053c9f221710c25c72ca46f85aab27d0aebca76b5c745e500b"
+    },
+    {
+      "nct_id": "NCT06545747",
+      "title": "Adaptive Hypofractionated Radiotherapy for Locally Advanced NSCLC Based on Dynamic Enhanced MRI",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "phase": "PHASE3",
+      "conditions": [
+        "Non-small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2026-11-12",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "a2212a44b5f635b6c8463467af2cd4dff8f30494876ce053b7df2fe70357b8cd"
+    },
+    {
+      "nct_id": "NCT06228508",
+      "title": "Molecular Diagnosis of Lung Cancer Via Bronchoscopy: The Significance of Bronchial Liquid Biopsy (ctDNA and ctRNA)",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Non Small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2026-08-13",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "eafeb589fe1280049a481db9d5ef7cb6d6403d9b9e138bba3f862c7a9d9e8310"
+    },
+    {
+      "nct_id": "NCT05799274",
+      "title": "Safety of RAD301 in Healthy Human Volunteers and Patients With Pancreatic Cancer or Other Solid Tumors",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "phase": "PHASE1",
+      "conditions": [
+        "Healthy Volunteers",
+        "Pancreatic Ductal Adenocarcinoma",
+        "Non-small Cell Lung Cancer (NSCLC)",
+        "Esophageal Squamous Cell Carcinoma",
+        "Cervical Cancer",
+        "Endometrial Cancer",
+        "Ovarian Cancer"
+      ],
+      "last_update_post_date": "2026-09-14",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "8615354a939447c5c1fb84437c9b21ec2db68d88ac26d583b85f4e217ad5e465"
+    },
+    {
+      "nct_id": "NCT00799240",
+      "title": "MK-0646 Insulin Growth Factor 1 Receptor Antibody in Stage IIIb or IV Metastatic Non-Squamous Lung Cancer",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Non Small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2014-11-07",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "6507ec7867a94163c81c939c690877d7a325d3752b16b63bfbd3efe4e4e54ecd"
+    },
+    {
+      "nct_id": "NCT07279935",
+      "title": "Osimertinib Combined With Chemotherapy in Patients Who Had Distant Recurrence After Adjuvant Osimertinib for EGFRm Resectable SIB-IIIA NSCLC.",
+      "status": "RECRUITING",
+      "phase": "PHASE4",
+      "conditions": [
+        "Non-small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2026-10-16",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "2f7ed203ea023d782a058afc775ba0c43efa855047c267fa4496daace1640b98"
+    },
+    {
+      "nct_id": "NCT04683250",
+      "title": "Study of RET Inhibitor TAS0953/HM06 in Patients With Advanced Solid Tumors With RET Gene Abnormalities",
+      "status": "RECRUITING",
+      "phase": "PHASE1, PHASE2",
+      "conditions": [
+        "RET-altered Non Small Cell Lung Cancer",
+        "RET-altered Solid Tumors"
+      ],
+      "last_update_post_date": "2026-08-19",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "3526090cb4e05c3cbe7fe1826cc21d5c79d37eb4e44c39f815b14ba17fafe045"
+    },
+    {
+      "nct_id": "NCT05162274",
+      "title": "Clinical Trial to Assess Bioequivalence of Lazertinib Between Two Formulations in Healthy Volunteers.",
+      "status": "COMPLETED",
+      "phase": "PHASE1",
+      "conditions": [
+        "Healthy Adult Volunteers"
+      ],
+      "last_update_post_date": "2024-12-11",
+      "sex": "MALE",
+      "minimum_age_years": 19.0,
+      "maximum_age_years": null,
+      "content_hash": "00dc2bf549ff5c4da7ad00527465b14c761831541200167b7edd7e845084afb4"
+    },
+    {
+      "nct_id": "NCT02638090",
+      "title": "Pembro and Vorinostat for Patients With Stage IV Non-small Cell Lung Cancer (NSCLC)",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "phase": "PHASE1, PHASE2",
+      "conditions": [
+        "Lung Cancer",
+        "Non-small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2026-10-06",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "c4b4cd3f13abc5ac3b84fb43bb286d3ec99fa7432946c96c591341ae5907e9d4"
+    },
+    {
+      "nct_id": "NCT06528743",
+      "title": "Feasibility of Primer Shot Radiotherapy for Non-small Cell Lung Cancer - PRIMER",
+      "status": "RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "Patients With Non-small-cell Lung Cancer"
+      ],
+      "last_update_post_date": "2025-01-06",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "305467705c0628f7ba5c1611f0984bc2df5755653d4b83644331de931ad57b05"
+    },
+    {
+      "nct_id": "NCT04263090",
+      "title": "Rigosertib Plus Nivolumab for KRAS+ NSCLC Patients Who Progressed on First-Line Treatment",
+      "status": "COMPLETED",
+      "phase": "PHASE1, PHASE2",
+      "conditions": [
+        "Non-small Cell Lung Cancer",
+        "Adenocarcinoma",
+        "Stage IV"
+      ],
+      "last_update_post_date": "2024-05-09",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "40cb75c0ad9144acb7db49e7fea2ab29909841b9c0353d5f88c6a1a0221f2c82"
+    },
+    {
+      "nct_id": "NCT00335491",
+      "title": "Exercise in Improving Mobility and Reducing Fatigue and/or Weakness in Older Cancer Survivors",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Bladder Cancer",
+        "Breast Cancer",
+        "Colorectal Cancer",
+        "Esophageal Cancer",
+        "Fatigue",
+        "Lung Cancer",
+        "Lymphoma",
+        "Ovarian Cancer",
+        "Prostate Cancer"
+      ],
+      "last_update_post_date": "2011-09-30",
+      "sex": "ALL",
+      "minimum_age_years": 60.0,
+      "maximum_age_years": null,
+      "content_hash": "452d2376c0e00827eec07c8a8efc8a18c60d8dfb1be3a64b6103d2e6ede6e95b"
+    },
+    {
+      "nct_id": "NCT06726148",
+      "title": "Study of ECI830 Single Agent or in Combination in Patients With Advanced HR+/HER2- Breast Cancer and in Patients With Other Advanced Solid Tumors",
+      "status": "RECRUITING",
+      "phase": "PHASE1, PHASE2",
+      "conditions": [
+        "Advanced HR+/HER2- Breast Cancer",
+        "Advanced CCNE1-amplified Solid Tumors",
+        "Extensive-stage Small Cell Lung Cancer"
+      ],
+      "last_update_post_date": "2026-08-27",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 100.0,
+      "content_hash": "76c67289383ec2312f2c3100e6ec0bdbc83eacb46ea85973ed7e4b08b62e8828"
+    },
+    {
+      "nct_id": "NCT00382785",
+      "title": "Psychosocial Outcomes in Online Cancer Support Groups",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Breast Cancer"
+      ],
+      "last_update_post_date": "2010-12-21",
+      "sex": "FEMALE",
+      "minimum_age_years": 21.0,
+      "maximum_age_years": null,
+      "content_hash": "f3b42f110b74cd59e2b235c854342f0b04b1873a743a5672e3f2db6275849ec3"
+    },
+    {
+      "nct_id": "NCT00004125",
+      "title": "Combination Chemotherapy in Treating Women With Stage II or Stage IIIA Breast Cancer That Has Spread to the Lymph Nodes",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Breast Cancer"
+      ],
+      "last_update_post_date": "2023-06-15",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 120.0,
+      "content_hash": "46705f7f28f4f61f0b35db62695205272383a065cf1818db2f9cbb9be04f26d8"
+    },
+    {
+      "nct_id": "NCT04752150",
+      "title": "ESPB and RIB for Pain Management Following Mastectomy Surgery",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Breast Cancer",
+        "Breast Neoplasms",
+        "Breast Cancer Female"
+      ],
+      "last_update_post_date": "2022-01-21",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 65.0,
+      "content_hash": "0c744b760e5f6c16a09a910dfbfda2fe07fa09da88f672141088490dfba42e6d"
+    },
+    {
+      "nct_id": "NCT01110174",
+      "title": "Assessing Response to Neoadjuvant Chemotherapy With HD PET/CT, Serum Glycomic Markers and Tissue Muc-1 Isoforms",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Breast Cancer"
+      ],
+      "last_update_post_date": "2019-11-21",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "2effbc5da17cfb458488dce04d624f001ac24dc84d15f2412881582e2fe5af12"
+    },
+    {
+      "nct_id": "NCT07390448",
+      "title": "Rhomboid Intercostal Sub-serratus Plane Blocks and Erector Spinae Plane Block in Mastectomy Surgeries",
+      "status": "RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "Breast Cancer"
+      ],
+      "last_update_post_date": "2026-02-10",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 60.0,
+      "content_hash": "5136c475c24a3361dea219a0231e95b6a52ef6beb28a3a72d7a5417208f0c7d8"
+    },
+    {
+      "nct_id": "NCT00021255",
+      "title": "Combination Chemotherapy With or Without Trastuzumab in Treating Women With Breast Cancer",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Breast Neoplasms"
+      ],
+      "last_update_post_date": "2016-11-15",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "4fd647dbd6ceaf6f47dc1ab54658870e00c449371857e71f5f17a898991c1ed5"
+    },
+    {
+      "nct_id": "NCT00001250",
+      "title": "Effect of Preoperative Chemotherapy on Axillary Lymph Node Metastases in Stage II Breast Cancer: A Prospective Randomized Trial",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Breast Neoplasm",
+        "Neoplasm Metastasis"
+      ],
+      "last_update_post_date": "2008-03-04",
+      "sex": "FEMALE",
+      "minimum_age_years": null,
+      "maximum_age_years": null,
+      "content_hash": "a2178aaa63672967d0def2b19c160c7b8fff3080e4289a91511979bf12d61314"
+    },
+    {
+      "nct_id": "NCT01279018",
+      "title": "Persistent Pain After Breast Cancer Treatment With Docetaxel",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Breast Neoplasms",
+        "Pain, Postoperative",
+        "Neuralgia",
+        "Lymphedema"
+      ],
+      "last_update_post_date": "2011-01-19",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 80.0,
+      "content_hash": "e0272d831cb634e22cf63d549da9b31400c03aa1fb341e392063adf97d388bce"
+    },
+    {
+      "nct_id": "NCT06422455",
+      "title": "Access to Genetic Testing in Underserved Patients With Cancer",
+      "status": "RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "Breast Carcinoma",
+        "Male Breast Carcinoma",
+        "Malignant Solid Neoplasm",
+        "Metastatic Prostate Carcinoma",
+        "Ovarian Carcinoma",
+        "Pancreatic Exocrine Neoplasm",
+        "Stage IVB Prostate Cancer American Joint Committee on Cancer v8",
+        "Triple-Negative Breast Carcinoma"
+      ],
+      "last_update_post_date": "2026-03-18",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "663c6561f765fba81e2c63884dcc84bc98648317bbfcf1d9532c3aef2fae5acb"
+    },
+    {
+      "nct_id": "NCT07958743",
+      "title": "FWD1802 vs Physician's Choice Endocrine Therapy in ER+/HER2- Locally Advanced or Metastatic Breast Cancer With ESR1 Mutation",
+      "status": "RECRUITING",
+      "phase": "PHASE3",
+      "conditions": [
+        "Breast Cancer",
+        "ER-Positive Breast Cancer",
+        "Locally Advanced Breast Cancer",
+        "ESR1 Mutation",
+        "Metastatic Breast Cancer",
+        "HER2-Negative Breast Cancer"
+      ],
+      "last_update_post_date": "2026-11-25",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "ec5f450431eeb73d42c07389425d948c59f5e536077deaa2791e5b1ef0f2cc5f"
+    },
+    {
+      "nct_id": "NCT07702708",
+      "title": "Pre-Treatment DCE-MRI AI Models Predict Neoadjuvant Chemotherapy Response in HR+/HER2- Breast Cancer",
+      "status": "RECRUITING",
+      "phase": null,
+      "conditions": [
+        "HR+/HER2- Breast Cancer",
+        "Breast Neoplasms"
+      ],
+      "last_update_post_date": "2026-07-14",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "160eadcce633820eaf58c70465159cd6d7db36ff6148d1f70c23b344ec8f0ae7"
+    },
+    {
+      "nct_id": "NCT05933876",
+      "title": "The Impact of Radiotherapy on Oligometastatic Cancer",
+      "status": "RECRUITING",
+      "phase": null,
+      "conditions": [
+        "Metastasis",
+        "Metastatic Breast Cancer",
+        "Metastatic Prostate Cancer",
+        "Metastatic Colorectal Cancer",
+        "Metastatic Lung Cancer"
+      ],
+      "last_update_post_date": "2024-11-18",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "d7f35ca5fe441f2e02195a6fd737d88cfaffb57577cca207347b89965e3095df"
+    },
+    {
+      "nct_id": "NCT07794904",
+      "title": "Effectiveness of a Tele-Rehabilitation-Based Exercise and Self-Lymphatic Drainage Program Supported by Self-Management for Breast Cancer-Related Lymphedema",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "phase": "NA",
+      "conditions": [
+        "Breast Cancer-Related Lymphedema",
+        "Lymphedema"
+      ],
+      "last_update_post_date": "2026-09-09",
+      "sex": "FEMALE",
+      "minimum_age_years": 20.0,
+      "maximum_age_years": 65.0,
+      "content_hash": "b8f0cf46b563d49d9805109c1075453b547d110c0f2ea39845dcc988fbcc16b7"
+    },
+    {
+      "nct_id": "NCT05377684",
+      "title": "Study of Quality of Life and Hormone Levels in Premenopausal Participants With Early Breast Cancer Receiving Triptorelin Plus Additional Cancer Treatment",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Early-stage Breast Cancer"
+      ],
+      "last_update_post_date": "2026-07-10",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "39c54a74e3363d7bb31fd65542b8609a11b80787d5bcf390e644f5c2118f25f7"
+    },
+    {
+      "nct_id": "NCT06773533",
+      "title": "Registry of Adjuvant Hormone-blockade Breast Cancer Patients Evaluated for Bone Mineral Metabolism",
+      "status": "RECRUITING",
+      "phase": null,
+      "conditions": [
+        "Breast Cancer"
+      ],
+      "last_update_post_date": "2025-01-14",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "42fb570eb2784bf86ecdf292434da7a59cc868014f086af2057a8e3dd492d0e4"
+    },
+    {
+      "nct_id": "NCT00702858",
+      "title": "Trial of Blue Citrus Compared to Placebo in Patients Receiving Aromatase Inhibitor Therapy for Estrogen Receptor Positive Post-Menopausal Breast Cancer",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Breast Cancer",
+        "Joint Pain"
+      ],
+      "last_update_post_date": "2013-08-28",
+      "sex": "FEMALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "2e44ba56cc8b8bf13a1a570ec4341f5e1fd196b5a9259d5f609827a7700984d0"
+    },
+    {
+      "nct_id": "NCT06528418",
+      "title": "Identification of Multiple Pulmonary Diseases Using Volatile Organic Compounds Biomarkers in Human Exhaled Breath",
+      "status": "RECRUITING",
+      "phase": null,
+      "conditions": [
+        "Lung Cancer",
+        "Lung Infection",
+        "COPD",
+        "Bronchitis",
+        "Pulmonary Fibrosis",
+        "Pulmonary Embolism",
+        "Pulmonary Arterial Hypertension",
+        "Pulmonary Tuberculosis",
+        "Pulmonary Abscess",
+        "Emphysema",
+        "Lung Injury",
+        "Cystic Fibrosis of the Lung",
+        "Bronchial Asthma",
+        "Bronchiectasis",
+        "Interstitial Lung Disease",
+        "Preserved Ratio Impaired Spirometry"
+      ],
+      "last_update_post_date": "2025-03-26",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 100.0,
+      "content_hash": "fbeed251d4f25751787bafa8b5761d20d0a9ba7bdd85ca385cc9a838f7d15b3d"
+    },
+    {
+      "nct_id": "NCT01378520",
+      "title": "Effect of Ketoconazole on Breathlessness",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Chronic Obstructive Pulmonary Disease"
+      ],
+      "last_update_post_date": "2018-06-01",
+      "sex": "ALL",
+      "minimum_age_years": 50.0,
+      "maximum_age_years": null,
+      "content_hash": "73f37254d33659d5fa6d219a115bda0897edf31092aac93d15bf22c01710d73c"
+    },
+    {
+      "nct_id": "NCT04168216",
+      "title": "Study of Relationship Between Changes in Inflammation, Lung Function, Symptoms and Medication Use in COPD Patients",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Pulmonary Disease, Chronic Obstructive"
+      ],
+      "last_update_post_date": "2025-10-02",
+      "sex": "ALL",
+      "minimum_age_years": 40.0,
+      "maximum_age_years": 130.0,
+      "content_hash": "f3e7199cfaecab8821323f9f2c741f3505f3edfeb3500980862472a143ed732b"
+    },
+    {
+      "nct_id": "NCT01507415",
+      "title": "Do the SPPB and 4-metre Gait Speed Predict Hospital Readmission in Patients Hospitalised for Acute Exacerbation if COPD?",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Pulmonary Disease, Chronic Obstructive",
+        "Respiratory Tract Diseases",
+        "Lung Diseases",
+        "Lung Diseases, Obstructive",
+        "Bronchitis, Chronic",
+        "Pulmonary Emphysema",
+        "Disease Progression"
+      ],
+      "last_update_post_date": "2014-11-05",
+      "sex": "ALL",
+      "minimum_age_years": 35.0,
+      "maximum_age_years": null,
+      "content_hash": "2fc979eb1690ce65d61c7a087a84737165cea29026118022e013d13f79ec6839"
+    },
+    {
+      "nct_id": "NCT01108185",
+      "title": "Evaluation of the Treatment With Klacid\u00aeSR in Patients With Lower Respiratory Tract Infection",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Tracheitis",
+        "Tracheobronchitis",
+        "Bronchitis",
+        "Chronic Bronchitis",
+        "Community-acquired Pneumonia"
+      ],
+      "last_update_post_date": "2011-09-13",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "b5f92bc40e0cca06683757a13a8b3e4c50e2bbb4f2110ea02bd6bbf3e46feeab"
+    },
+    {
+      "nct_id": "NCT04481555",
+      "title": "Eosinophil-guided Reduction of Inhaled Corticosteroids",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "COPD",
+        "Inhaled Corticosteroid",
+        "Azithromycin",
+        "COPD Exacerbation",
+        "Pneumonia"
+      ],
+      "last_update_post_date": "2026-01-28",
+      "sex": "ALL",
+      "minimum_age_years": 40.0,
+      "maximum_age_years": null,
+      "content_hash": "9f40ce4ea8b002f87514f18479b86095983b61cda5a062e6373eeadadd4876d3"
+    },
+    {
+      "nct_id": "NCT01057797",
+      "title": "Nurse Managed Upper Body Strength Training in Chronic Obstructive Pulmonary Disease (COPD)",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Chronic Obstructive Pulmonary Disease"
+      ],
+      "last_update_post_date": "2010-01-27",
+      "sex": "ALL",
+      "minimum_age_years": 45.0,
+      "maximum_age_years": null,
+      "content_hash": "b857aeb6eb3f4d6d6f6685d4f46bc60d20edc4403efeb970316726c6efe774b5"
+    },
+    {
+      "nct_id": "NCT01287325",
+      "title": "Efficacy of DNK333 in Patients With COPD and Cough",
+      "status": "COMPLETED",
+      "phase": "PHASE1, PHASE2",
+      "conditions": [
+        "Chronic Obstructive Pulmonary Disease"
+      ],
+      "last_update_post_date": "2011-02-01",
+      "sex": "ALL",
+      "minimum_age_years": 35.0,
+      "maximum_age_years": 80.0,
+      "content_hash": "eba7806d33decc4f82caa5270b364e13897eb6b920c0e99033b0a99d8bc7045c"
+    },
+    {
+      "nct_id": "NCT01659476",
+      "title": "Bronchodilating and Bronchoprotective Effects of Deep Inspirations",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Asthma",
+        "Cough"
+      ],
+      "last_update_post_date": "2018-04-06",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 65.0,
+      "content_hash": "05c6c9afc499b713d7f24df1bc3358d63344ee81c3365ed0f7a0bc589a7d4920"
+    },
+    {
+      "nct_id": "NCT00298389",
+      "title": "Macrophage Phagocytosis in COPD",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Chronic Obstructive Pulmonary Disease",
+        "Emphysema",
+        "Chronic Bronchitis"
+      ],
+      "last_update_post_date": "2019-12-03",
+      "sex": "ALL",
+      "minimum_age_years": 21.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "6180416dcef9a4373ede32c1420d9ea807b6a8e2c552337885d8daa4c335311e"
+    },
+    {
+      "nct_id": "NCT01580423",
+      "title": "The Role of Substance P on Perception of Breathlessness During Resistive Load Breathing",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Chronic Obstructive Pulmonary Disease"
+      ],
+      "last_update_post_date": "2013-07-19",
+      "sex": "ALL",
+      "minimum_age_years": 50.0,
+      "maximum_age_years": null,
+      "content_hash": "6a18ed735659799c9f02feb9d4c5bd1a8251716f59531db6cacf0c812fcd4c5d"
+    },
+    {
+      "nct_id": "NCT03568747",
+      "title": "Efficacy and Mechanism of NIV in Relieving Dyspnea After Exercise in Patients With Stable Severe COPD",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Chronic Obstructive Pulmonary Disease",
+        "Dyspnea"
+      ],
+      "last_update_post_date": "2019-07-30",
+      "sex": "ALL",
+      "minimum_age_years": 40.0,
+      "maximum_age_years": 80.0,
+      "content_hash": "b8c13b594f2e779a268da12d59591800f143ecdd8d04fd145ece2ef60949b66b"
+    },
+    {
+      "nct_id": "NCT03735615",
+      "title": "Sprint Interval Training in Patients With Chronic Obstructive Lung Disease",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Pulmonary Disease, Chronic Obstructive"
+      ],
+      "last_update_post_date": "2020-01-13",
+      "sex": "ALL",
+      "minimum_age_years": 50.0,
+      "maximum_age_years": null,
+      "content_hash": "059fbbe4f7cec5d2dbaaedfcda354026d27dab7f40ed55a311c1552c2029f433"
+    },
+    {
+      "nct_id": "NCT03441815",
+      "title": "XC8 Safety, Tolerability and Pharmacokinetics in Healthy Volunteers",
+      "status": "COMPLETED",
+      "phase": "PHASE1",
+      "conditions": [
+        "Asthma"
+      ],
+      "last_update_post_date": "2018-02-22",
+      "sex": "MALE",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 50.0,
+      "content_hash": "674622f7fcdeb0aab7a83f2c653afbf2907ab08544aa83a737ed63002470b45f"
+    },
+    {
+      "nct_id": "NCT00252135",
+      "title": "A Study of Xolair to Evaluate Effectiveness and Long-Term Safety in Patients With Moderate to Severe Asthma",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Asthma"
+      ],
+      "last_update_post_date": "2017-05-12",
+      "sex": "ALL",
+      "minimum_age_years": 12.0,
+      "maximum_age_years": null,
+      "content_hash": "12bb6a1bcd03212cf7019627fc820a715a5252de1d8f304e67870569068524cd"
+    },
+    {
+      "nct_id": "NCT03340740",
+      "title": "The Effect of Cetirizine on Bronchoconstriction",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Allergic Rhinitis",
+        "Asthma"
+      ],
+      "last_update_post_date": "2022-10-18",
+      "sex": "ALL",
+      "minimum_age_years": 6.0,
+      "maximum_age_years": 20.0,
+      "content_hash": "efcc88649cb1e6679ea383e218e228105b17bbde8722993d0777b3daaa736a90"
+    },
+    {
+      "nct_id": "NCT02761252",
+      "title": "Efficacy of Co-administration of Bilastine and Montelukast in Patients With SARC and Asthma",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Seasonal Allergic Rhinoconjunctivitis",
+        "Asthma"
+      ],
+      "last_update_post_date": "2019-07-12",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "59a8f55c8522353dbdb0fa84e9eeb0e3082613c77b0e689ae1a8679f39a47c19"
+    },
+    {
+      "nct_id": "NCT00149526",
+      "title": "Does Shared Decision-Making Improve Asthma Outcomes?",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Asthma"
+      ],
+      "last_update_post_date": "2016-02-18",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "19bf79a046332ee459ffb5e6ae58e8a7060ad51c0ff1cf88a691dd73751b3a89"
+    },
+    {
+      "nct_id": "NCT03688074",
+      "title": "Study to Evaluate Tezepelumab on Airway Inflammation in Adults With Uncontrolled Asthma (CASCADE)",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Asthma",
+        "Bronchial Diseases",
+        "Respiratory Tract Diseases",
+        "Lung Diseases, Obstructive",
+        "Lung Diseases",
+        "Respiratory Hypersensitivity",
+        "Hypersensitivity, Immediate",
+        "Hypersensitivity",
+        "Immune System Diseases"
+      ],
+      "last_update_post_date": "2022-02-21",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "19cf888906a30e3e06a048488b6527728d3a6b59af809f948922e466687dcc29"
+    },
+    {
+      "nct_id": "NCT00721240",
+      "title": "Investigation to Identify Predictors of Response to a Treatment With Montelukast",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Asthma"
+      ],
+      "last_update_post_date": "2010-02-17",
+      "sex": "ALL",
+      "minimum_age_years": 6.0,
+      "maximum_age_years": 14.0,
+      "content_hash": "3d67256318434be0b2178e461f59c03fcbaa69f9c8447f6fdce9e6434be8c021"
+    },
+    {
+      "nct_id": "NCT00741208",
+      "title": "Modification of Asthma With Soy Isoflavone",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Asthma"
+      ],
+      "last_update_post_date": "2011-06-08",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "847fd156ef2abec045920b71575e67f9e6a666d14201f1e95b36bdfeb3e6b4cd"
+    },
+    {
+      "nct_id": "NCT00045955",
+      "title": "Long-Term Safety Performance of Fexofenadine in Asthma",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Asthma"
+      ],
+      "last_update_post_date": "2008-08-21",
+      "sex": "ALL",
+      "minimum_age_years": 12.0,
+      "maximum_age_years": 80.0,
+      "content_hash": "aee60297c0460efc38597a06f10262f7ed8f2afb6cf0be899877ab2395713004"
+    },
+    {
+      "nct_id": "NCT06216535",
+      "title": "Escitalopram in Asthma Patients With Frequent Exacerbation",
+      "status": "RECRUITING",
+      "phase": "PHASE2",
+      "conditions": [
+        "Asthma"
+      ],
+      "last_update_post_date": "2026-12-02",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "e90cdee96a7be62d653e4e248543093c43618d2fa56f5ed72951e98fdfddc007"
+    },
+    {
+      "nct_id": "NCT00484289",
+      "title": "A Phase III Study of Abatacept in Japanese Subjects With Rheumatoid Arthritis",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Rheumatoid Arthritis"
+      ],
+      "last_update_post_date": "2013-06-24",
+      "sex": "ALL",
+      "minimum_age_years": 20.0,
+      "maximum_age_years": null,
+      "content_hash": "327a4b95bb267ab8252412e98557c319434c6b62aa8ca54eaff5a12a219c026e"
+    },
+    {
+      "nct_id": "NCT07371468",
+      "title": "A Study of GSK5926371 in Participants With B-cell Driven Autoimmune Rheumatic Diseases (ARD)",
+      "status": "RECRUITING",
+      "phase": "PHASE1",
+      "conditions": [
+        "Systemic Lupus Erythematosus"
+      ],
+      "last_update_post_date": "2026-06-23",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "e3e9b360c30d77518166c73ea55bab7f0460ad8a8132f1a630ba6e759ad22559"
+    },
+    {
+      "nct_id": "NCT06767618",
+      "title": "Investigation of Upper Extremity Functions in Patients With Rheumatoid Arthritis",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Rheumatoid Arthritis"
+      ],
+      "last_update_post_date": "2026-05-13",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "ba81fa1537541268553096ba9eed10e631469bed45c9d46486df3fe83462fe59"
+    },
+    {
+      "nct_id": "NCT01866150",
+      "title": "A Retrospective, Observational Chart Review of Biologics in Monotherapy Versus the Combination Biologic Plus Methotrexate in Patients With Rheumatoid Arthritis",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Rheumatoid Arthritis"
+      ],
+      "last_update_post_date": "2015-10-05",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "6ee81641c86aedf2ffcc8cfe08226a0dc5c59cd7fadbf1f9b90cc8e0d89a4101"
+    },
+    {
+      "nct_id": "NCT00665626",
+      "title": "Efficacy and Safety Study of R935788 Tablets to Treat Rheumatoid Arthritis (Taski-3)",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Rheumatoid Arthritis"
+      ],
+      "last_update_post_date": "2017-05-01",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "2f0d1c805bc191fdefcac6e3b24f402a6bdb2b6b6ee291d154da306dff7c60bb"
+    },
+    {
+      "nct_id": "NCT03719885",
+      "title": "TrueTear in Sjogren's Disease Patients",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Dry Eye Syndromes",
+        "Sjogren's Syndrome"
+      ],
+      "last_update_post_date": "2023-07-07",
+      "sex": "ALL",
+      "minimum_age_years": 22.0,
+      "maximum_age_years": null,
+      "content_hash": "95e95f58abb7e489583939019231e9acfbe999ffa4ca2d466b19e3c4551b4c11"
+    },
+    {
+      "nct_id": "NCT05604885",
+      "title": "A Dose-range Study of the Safety and Efficacy of Treatment in Adult Rheumatoid Arthritis Patients With an Inadequate Response to Methotrexate",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Rheumatoid Arthritis"
+      ],
+      "last_update_post_date": "2024-11-06",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 85.0,
+      "content_hash": "387c00f9ea48740e2de7fc7f1193888fee8404e11da18cc91a84e0094949c8ee"
+    },
+    {
+      "nct_id": "NCT01561313",
+      "title": "Crossover Study of Safety and Tolerability of Two Formulations of Adalimumab.",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Rheumatoid Arthritis"
+      ],
+      "last_update_post_date": "2014-02-20",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "ddfc82bdcb1e4b8c30f7d20a68f435ed920d97d1de35047b5a1d3873d20cea5c"
+    },
+    {
+      "nct_id": "NCT00843778",
+      "title": "Follow-up of Rheumatoid Arthritis (RA) Moderate to Low Disease Activity Study",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Rheumatoid Arthritis"
+      ],
+      "last_update_post_date": "2014-01-30",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "1e377c48e9d7a79675628b4bfb7f8ea1651b874f9c7b6ece350319541269bef8"
+    },
+    {
+      "nct_id": "NCT07446504",
+      "title": "Association of Pain With Body Image and Psychological Resilience in Rheumatoid Arthritis and Fibromyalgia",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Rheumatoid Arthritis , Fibromyalgia"
+      ],
+      "last_update_post_date": "2026-03-03",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "7b7ca319e683091eca486659e941cbbea1c640d6dc132ede2baf49da3140fadc"
+    },
+    {
+      "nct_id": "NCT03155347",
+      "title": "An Efficacy and Safety Study of Subcutaneous Tocilizumab in Combination With Methotrexate (MTX) and as Monotherapy Versus MTX in Participants With Moderate to Severe Rheumatoid Arthritis With Inadequate Response to Current Disease-Modifying Antirheumatic Drug (DMARD) Therapy",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Rheumatoid Arthritis"
+      ],
+      "last_update_post_date": "2023-11-28",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "dcb5867c617f8f0b2f24abd7509d712916fba854ab7cda62c6c3dcb1285d0122"
+    },
+    {
+      "nct_id": "NCT04605978",
+      "title": "Efficacy and Safety of S95011 in Primary Sj\u00f6gren's Syndrome Patients",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Primary Sj\u00f6gren's Syndrome"
+      ],
+      "last_update_post_date": "2024-04-23",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "77b01986f266dbb1bf9c98507b01051317f92c5d6642fa7d28926c8f750ff84d"
+    },
+    {
+      "nct_id": "NCT02251210",
+      "title": "Efficacy and Safety of BIIL 284 BS in Adult Patients With Active Rheumatoid Arthritis",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Arthritis, Rheumatoid"
+      ],
+      "last_update_post_date": "2014-09-29",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "67a23e557256e779b25799a96c2a79097a752b4b3249e95ef16162e975fc62f4"
+    },
+    {
+      "nct_id": "NCT03025308",
+      "title": "Long Term Extension Study to Assess the Safety and Efficacy of Filgotinib in Adults With Rheumatoid Arthritis",
+      "status": "COMPLETED",
+      "phase": "PHASE3",
+      "conditions": [
+        "Rheumatoid Arthritis"
+      ],
+      "last_update_post_date": "2026-07-27",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "f5864d4a7209f78939bba8a720a4a1cbf8e724363ef4007c466f1571c35dda26"
+    },
+    {
+      "nct_id": "NCT00454350",
+      "title": "A Phase 4 Pharmacokinetic Study of Hectorol Injection and Zemplar Injection in CKD Subjects on Hemodialysis",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Secondary Hyperparathyroidism"
+      ],
+      "last_update_post_date": "2015-05-05",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "8ae54f7236eb6590c569afbb629942fe068c988a9b2a450340c1e8bc0981ee2b"
+    },
+    {
+      "nct_id": "NCT03285074",
+      "title": "The Impact of Misclassification of Obesity by Body Mass Index on Mortality in Patients With Chronic Kidney Disease",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Chronic Kidney Diseases",
+        "Obesity"
+      ],
+      "last_update_post_date": "2017-09-15",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 90.0,
+      "content_hash": "0aac90cd98bc358483326c4daf1aa88d0baaacdebd4462cf8b2258e639a31620"
+    },
+    {
+      "nct_id": "NCT00893425",
+      "title": "Effect of Renin Angiotensin System Blockade on the Fas Antigen (CD95) and Asymmetric Dimethylarginine (ADMA) Levels in Type-2 Diabetic Patients With Proteinuria",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "Proteinuria",
+        "Diabetic Nephropathy",
+        "Chronic Kidney Disease"
+      ],
+      "last_update_post_date": "2009-06-03",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 65.0,
+      "content_hash": "e03216ac2ca66598c3f9248681cceb9d40735f78f5e975da82f1af25e7b34863"
+    },
+    {
+      "nct_id": "NCT01786525",
+      "title": "House Calls and Decision Support: Improving Access to Live Donor Transplantation",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Chronic Kidney Disease",
+        "End-Stage Renal Disease"
+      ],
+      "last_update_post_date": "2020-07-15",
+      "sex": "ALL",
+      "minimum_age_years": 21.0,
+      "maximum_age_years": null,
+      "content_hash": "1b1bd4a9f2d9892a4a56be53b43d184c4035069fd5abc77f364c9508ef69f3d7"
+    },
+    {
+      "nct_id": "NCT00828776",
+      "title": "Pharmacodynamics and Non-Clinical Inferiority of Heparin Sodium (Crist\u00e1lia) Compared With the Product Liquemine (Roche) in Chronic Renal Failure",
+      "status": "COMPLETED",
+      "phase": "PHASE2, PHASE3",
+      "conditions": [
+        "Chronic Renal Failure"
+      ],
+      "last_update_post_date": "2009-01-26",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "ae484663894dc8f7d7fa16ab40691064e8943daddbdcb7125d3336f6cac01575"
+    },
+    {
+      "nct_id": "NCT01562340",
+      "title": "Pomegranate and Hemodialysis Pilot Trial",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "End Stage Renal Disease",
+        "Cardiovascular Disease",
+        "Inflammation"
+      ],
+      "last_update_post_date": "2015-05-28",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 85.0,
+      "content_hash": "0fe88e07e1c9c2547c8521f48a28a38678c84382f6a5a85e1083b11f022bfb2d"
+    },
+    {
+      "nct_id": "NCT01353417",
+      "title": "Non-interventional-study With Tacrolimus Sandoz\u00a9 Capsules for Prophylaxis of Renal Graft Rejection",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Chronic Kidney Insufficiency"
+      ],
+      "last_update_post_date": "2017-04-07",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "4081363829488026bab51d7b6fe1c6f1795e5d3180a8ad376cceaf7acf1c2c43"
+    },
+    {
+      "nct_id": "NCT01717248",
+      "title": "Safety Study of GCS-100 to Treat Chronic Kidney Disease",
+      "status": "COMPLETED",
+      "phase": "PHASE1",
+      "conditions": [
+        "Chronic Kidney Disease"
+      ],
+      "last_update_post_date": "2013-06-20",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "a53676b1e8294457a47401c0ed58602274c893542cf3d9ab3d18995f329d124e"
+    },
+    {
+      "nct_id": "NCT03556540",
+      "title": "Influence of Exercise in Patients With Chronic Kidney Disease During Hemodialysis",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Chronic Kidney Diseases"
+      ],
+      "last_update_post_date": "2020-08-13",
+      "sex": "ALL",
+      "minimum_age_years": 40.0,
+      "maximum_age_years": 70.0,
+      "content_hash": "068d6acee0d08ebfd051dc081d36e25be7eb14c06074e447ca2cb2f18b47ac1c"
+    },
+    {
+      "nct_id": "NCT02371018",
+      "title": "Acute Effects of Nutrition Supplementation on Treatment Efficiency and Hemodynamics During Dialysis",
+      "status": "COMPLETED",
+      "phase": "NA",
+      "conditions": [
+        "Blood Pressure",
+        "Kidney Failure, Chronic",
+        "Dietary Modification"
+      ],
+      "last_update_post_date": "2018-08-02",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 90.0,
+      "content_hash": "038324d31641da5a281414e82055c9ab58e67c77a9a911284c4536dcc2c5a512"
+    },
+    {
+      "nct_id": "NCT01656135",
+      "title": "Reference Group Trial for The ONE Study",
+      "status": "COMPLETED",
+      "phase": "PHASE4",
+      "conditions": [
+        "End-stage Renal Failure",
+        "Kidney Graft Rejection"
+      ],
+      "last_update_post_date": "2016-03-09",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "7ccd56bde08de9b9e5e8a0d3eb71b134e5fdba53393a78c8c9b10afae8c7750b"
+    },
+    {
+      "nct_id": "NCT01932008",
+      "title": "Evaluation of the Bone Mineral Density and Muscle Mass in Patients Post Coronary Artery Bypass Graft Surgery With Chronic Kidney Disease",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Coronary Artery Bypass Graft",
+        "Chronic Kidney Disease"
+      ],
+      "last_update_post_date": "2013-08-30",
+      "sex": "MALE",
+      "minimum_age_years": 40.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "9b74379bb6d2deabdeff3ab72c4f3edf6b79d55dab02423a7ab5eab72c19f738"
+    },
+    {
+      "nct_id": "NCT07494409",
+      "title": "A Study of AND017 to Evaluate Efficacy and Safety in Dialysis-Dependent Chronic Kidney Disease (DD-CKD) Patients With Anemia",
+      "status": "ACTIVE_NOT_RECRUITING",
+      "phase": "PHASE3",
+      "conditions": [
+        "Anemia Due to Chronic Kidney Disease"
+      ],
+      "last_update_post_date": "2026-11-18",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": 75.0,
+      "content_hash": "eeecf919a580cd2210fd97ef55b53877ae074c2a13b3ebe92b15cbef93c87b75"
+    },
+    {
+      "nct_id": "NCT04399655",
+      "title": "Highlighting the Medico-economic Interest of an Adapted Physical Activity for Haemodialysis Patients",
+      "status": "COMPLETED",
+      "phase": null,
+      "conditions": [
+        "Chronic Renal Failure",
+        "Renal Insufficiency, Chronic"
+      ],
+      "last_update_post_date": "2022-11-16",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "b4d361a744ca4cdc3745f344381d75298160a9283bd7c51d73d349b756d22e9e"
+    },
+    {
+      "nct_id": "NCT05728216",
+      "title": "Histopathological Analysis of Renal Biopsies With Dynamic Full-field Optical Coherence Tomography, a Comparison to Conventional Histopathological Findings for the Diagnosis of Either Acute Kidney Injury or Chronic Kidney Disease in Routine Practices (NEPHROCT)",
+      "status": "RECRUITING",
+      "phase": null,
+      "conditions": [
+        "Acute Kidney Injury",
+        "Chronic Kidney Diseases",
+        "Tomography, Optical Coherence"
+      ],
+      "last_update_post_date": "2026-03-18",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "36f0b8f995d136a553c9f1bae8b12a52935cadcd88f002464b39229593f94dd8"
+    },
+    {
+      "nct_id": "NCT01414114",
+      "title": "Etelcalcetide to Treat Secondary Hyperparathyroidism in Hemodialysis Patients With Chronic Kidney Disease-Mineral and Bone Disorder",
+      "status": "COMPLETED",
+      "phase": "PHASE2",
+      "conditions": [
+        "Secondary Hyperparathyroidism"
+      ],
+      "last_update_post_date": "2017-04-11",
+      "sex": "ALL",
+      "minimum_age_years": 18.0,
+      "maximum_age_years": null,
+      "content_hash": "7685552cac32c44095d0b02269cdab060899412be296ac100dbbf5c1faef4bae"
+    }
+  ]
+}
