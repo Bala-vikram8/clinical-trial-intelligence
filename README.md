@@ -1,182 +1,206 @@
-# Enterprise Clinical Trial Intelligence
+# Clinical Trial Intelligence
 
-> **Independent Clinical Decision Support Disclaimer**: This repository is an independent clinical decision support (CDS) engineering implementation built on public ClinicalTrials.gov API v2 studies and synthetic patient profiles. Publicly documented Walgreens clinical research initiatives are referenced strictly as industry/business context. This system is **not** a Walgreens internal system, **never** makes autonomous clinical eligibility or enrollment determinations, and makes **no** claim of HIPAA compliance or FDA regulatory certification.
+**Biomedical search, evidence verification and human review for clinical trial prescreening.**
 
----
+An independent, full stack healthcare AI prototype that retrieves relevant clinical trials for synthetic patient profiles, evaluates documented eligibility criteria, and presents traceable evidence for human review. The system combines neural retrieval with deterministic decision logic rather than delegating eligibility decisions to a language model.
 
-## 1. Overview & System Architecture
+[![CI](https://github.com/Bala-vikram8/clinical-trial-intelligence/actions/workflows/ci.yml/badge.svg?branch=engineering_remediation)](https://github.com/Bala-vikram8/clinical-trial-intelligence/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688)
+![Next.js](https://img.shields.io/badge/Next.js-15-111111)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
 
-**Enterprise Clinical Trial Intelligence** is a full-stack healthcare AI screening platform that pairs hybrid biomedical retrieval (**BM25 + MedCPT + RRF + optional Cross-Encoder / Adaptive Reranking**) with a **Kleene three-valued deterministic clinical eligibility engine**, **exact character-offset citation verification**, **optimistic-concurrency human clinician review**, and **PostgreSQL trigger-backed tamper-evident audit logging**.
+[Architecture](#architecture) · [Demo](#demo) · [Evaluation](#evaluation) · [Run locally](#run-locally) · [Engineering evidence](#engineering-evidence)
+
+> **Scope:** Research and engineering demonstration only. Uses public ClinicalTrials.gov records and synthetic patients. This is not an internal Walgreens system, a clinically validated screening tool, or an autonomous enrollment system. No real patient data, HIPAA compliance claim, or regulatory clearance.
+
+## The problem
+
+Clinical trial protocols contain heterogeneous inclusion and exclusion criteria, numerical thresholds, temporal restrictions and clinical terminology. Search relevance is not the same as eligibility: a highly ranked trial may still be unsuitable, and missing clinical evidence cannot establish that a criterion is met.
+
+This prototype separates candidate discovery, deterministic screening, evidence provenance and human decision authority.
+
+| Capability | Implementation |
+| --- | --- |
+| Protocol ingestion | ClinicalTrials.gov API v2, sanitization, checksums, protocol versions and structure aware chunks |
+| Candidate retrieval | BM25, 768 dimensional MedCPT embeddings, pgvector HNSW, reciprocal rank fusion and optional MiniLM cross encoder |
+| Eligibility reasoning | Typed criterion trees and Kleene three valued logic, numerical and temporal checks, missing information handling |
+| Evidence integrity | Exact protocol version, chunk and source character offsets for citations |
+| Human review | Explicit review states, role based permissions, optimistic concurrency and decision history |
+| Reliability | Fail closed dependency handling, database protected audit records, structured telemetry and regression tests |
+
+## Demo
+
+The following captures are from the documented local Docker deployment; they are not a hosted clinical service.
+
+![Clinical Trial Intelligence screening workbench](docs/screenshots/01_screening_workbench.png)
+
+**Review a candidate:** inspect the criterion level findings, verify the source text and identify information requiring follow up.
+
+![Criterion evaluation and source citations](docs/screenshots/02_criteria_and_citations.png)
+
+Additional screens: [Human review](docs/screenshots/03_human_review_workflow.png) · [Audit trail](docs/screenshots/04_tamper_evident_audit.png) · [Evaluation dashboard](docs/screenshots/05_performance_and_benchmark_a_g.png)
+
+## Architecture
 
 ```mermaid
-flowchart LR
-    subgraph PA["Pipeline A: Protocol Ingestion"]
-        CT["ClinicalTrials.gov API v2"] --> SAN["Untrusted Text Sanitizer"]
-        SAN --> VER["Checksum Versioning & Exact Chunk Slicing"]
-        VER --> AST["Deterministic Eligibility AST Parser"]
-        VER --> MEDA["MedCPT Article Encoder (768-d)"]
-        AST --> PG["PostgreSQL 16 + pgvector HNSW & BM25"]
-        MEDA --> PG
-    end
-
-    subgraph PB["Pipeline B: Candidate Screening"]
-        PAT["Synthetic Patient Profile"] --> AUTH["Entra ID OIDC / Dev Persona RBAC"]
-        AUTH --> NORM["Unit & Temporal Normalization"]
-        NORM --> RET["BM25 + MedCPT Query + Weighted RRF"]
-        RET --> RER["Optional Cross-Encoder / Adaptive Rerank"]
-        RER --> ENG["Kleene 3-Valued Eligibility Engine"]
-        ENG --> CIT["Exact Chunk/Version/Offset Citation Verifier"]
-        CIT --> EXP["Multi-Layer Groundedness & Deterministic Fallback"]
-        EXP --> REV["Human Review Queue (State Machine + Concurrency Lock)"]
-        REV --> AUD["Tamper-Evident SHA-256 Audit Log (DB Trigger + Fail-Closed)"]
-    end
+flowchart TD
+    A["ClinicalTrials.gov API v2"] --> B["Sanitize, version and chunk protocols"]
+    B --> C["BM25 index and MedCPT embeddings"]
+    B --> D["Typed eligibility criteria"]
+    C --> DB[("PostgreSQL + pgvector")]
+    D --> DB
+    U["Next.js operations console"] --> API["FastAPI + RBAC"]
+    API --> N["Normalize synthetic patient profile"]
+    N --> R["Hybrid retrieval + RRF"]
+    DB --> R
+    R --> X["Optional cross encoder reranking"]
+    X --> E["Three valued eligibility engine"]
+    DB --> E
+    E --> V["Exact citation verification"]
+    V --> H["Human review queue"]
+    H --> AUD["Tamper evident audit history"]
+    V --> API
 ```
 
-### Core Clinical Safety & Security Guarantees
-- **Three Screening Outcomes**: `POTENTIALLY_ELIGIBLE`, `INELIGIBLE`, `INSUFFICIENT_EVIDENCE`.
-- **No False Eligibility from Empty/Incomplete Parsing**: Protocols with empty criteria, missing supporting chunks, exclusion-only matches, or unparsed clinical lines can never return `POTENTIALLY_ELIGIBLE` (always route to `INSUFFICIENT_EVIDENCE` + Human Review).
-- **Never Treat Undocumented History as Negative**: Missing labs (`eGFR`, `HbA1c`, `FEV1`, `LVEF`, `BMI`) or undocumented conditions evaluate to `UNKNOWN`, generating an actionable Missing Information Checklist.
-- **Exact Verbatim Citation Provenance**: Every citation verifies exact `nct_id`, `protocol_version_id`, `chunk_id`, `chunk.text[c_start:c_end]`, and `raw_eligibility_text[s_start:s_end]`.
-- **Fail-Closed Operations**: Production startup fails fast if `AUTH_MODE != "entra_id"` or `ENABLE_DEV_AUTH=true`; embedding outages or audit persistence failures roll back mutations and return HTTP `503`.
-- **Tamper-Evident Audit Storage**: Monotonic `sequence_number`, SHA-256/HMAC-SHA256 hash chaining, and PostgreSQL trigger `trg_audit_events_append_only` blocking `UPDATE`/`DELETE`. *(Documented accurately as tamper-evident append-only, not WORM-immutable until replicated to external WORM storage.)*
+The screening engine returns `POTENTIALLY_ELIGIBLE`, `INELIGIBLE` or `INSUFFICIENT_EVIDENCE`. Unsupported criteria and missing evidence are surfaced for review. Final clinical and enrollment decisions are outside the application's authority.
 
----
+**Technology:** Python, FastAPI, Pydantic, SQLAlchemy, Alembic, PostgreSQL 16, pgvector, Sentence Transformers, MedCPT, rank-bm25, Next.js 15, TypeScript, Docker Compose, GitHub Actions, OpenTelemetry and Pytest. Azure OpenAI explanations and Entra ID integration are configurable; live cloud identity and deployment have not been verified.
 
-## 2. Live Operations Console Walkthrough (Screenshots)
+## Evaluation
 
-Captured directly from a clean Docker Compose deployment (`http://localhost:3000`, `146` protocols, `1,205` synthetic patients, live `ncbi/MedCPT-*`):
+### Experimental scale
 
-### 1) Screening Workbench & Hybrid Retrieval Mode Selection
-![Screening Workbench](docs/screenshots/01_screening_workbench.png)
+| Evidence | Count |
+| --- | ---: |
+| Unique public trial protocols | 139 |
+| Therapeutic domains | 8 |
+| Indexed chunks in documented database snapshot (includes fixtures) | 2,875 |
+| Generated synthetic patient profiles | 1,200 |
+| Expanded evaluation vignettes | 90 |
+| Labeled patient and trial pairs | 369 |
+| Public protocols represented in expanded labels | 47 |
 
-### 2) Criterion-by-Criterion Evaluation, Missing Info Checklist & Exact `[start:end]` Citations
-![Criterion Evaluation and Citations](docs/screenshots/02_criteria_and_citations.png)
+The generated patient population is not the evaluation population. The 369 pairs use AI assisted labels authored from public protocol criteria without running the rule engine under test; they have not been reviewed by licensed clinicians.
 
-### 3) Human Review Queue (Explicit State Machine, `Claim`, Optimistic Concurrency `v{n}`, Admin Reopen)
-![Human Review Workflow](docs/screenshots/03_human_review_workflow.png)
+### Retrieval benchmark
 
-### 4) Tamper-Evident Audit Trail (`DB Trigger: ACTIVE` & WORM Immutability Disclosure)
-![Tamper-Evident Audit Trail](docs/screenshots/04_tamper_evident_audit.png)
+Reported CPU results from the same expanded 90 query benchmark, rounded for readability:
 
-### 5) Performance & Separated Evaluation Dashboard (Configs A–G, 369 Independent Pairs)
-![Performance and Evaluation Dashboard](docs/screenshots/05_performance_and_benchmark_a_g.png)
+| Retrieval configuration | Recall@5 | Recall@10 | MRR | Median latency |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 | 59.63% | 75.19% | 0.639 | 12.3 ms |
+| MedCPT dense | 53.33% | 74.81% | 0.564 | 76.8 ms |
+| Hybrid RRF | 55.37% | 79.07% | 0.651 | 91.1 ms |
+| Hybrid + cross encoder | 54.81% | 79.07% | 0.699 | 601.1 ms |
+| Hybrid + adaptive reranking | 55.74% | 79.07% | 0.649 | 551.1 ms |
 
----
+**Engineering tradeoff:** Hybrid RRF improved Recall@10 by 3.88 percentage points over BM25, while BM25 remained stronger at Recall@5. Full cross encoder reranking improved MRR but added substantial CPU latency without improving Recall@10. RRF is a reasonable lower latency configuration to evaluate for candidate screening; the committed default is adaptive reranking.
 
-## 3. Verified Reproducible Quick Start (Clean Environment)
+### Eligibility benchmark
 
-### Prerequisites
-- Docker Engine & Docker Compose v2 (`docker compose`)
-- No paid external API keys are required for local verification (optional `AZURE_OPENAI_*` and `ENTRA_*` variables default gracefully to grounded deterministic evidence summaries and local dev persona auth when `ENABLE_DEV_AUTH=true`).
+The benchmark reports isolated deterministic evaluation separately from retrieval conditioned screening.
 
-### 1) Configure Local Environment & Build Locked Containers
+| Scope | Reported macro F1 |
+| --- | ---: |
+| Isolated eligibility engine | 0.889 |
+| Retrieval conditioned screening, top 10 | 0.821 |
+
+These eligibility scores are **preliminary experimental results**, not clinical accuracy claims. The evaluator still skips missing protocol versions, uses reference relevance labels when scoring some unretrieved distractors, and screens labeled pairs rather than exhaustively scoring every returned candidate. The concurrent throughput routine for the combined configuration measures retrieval only, not complete API execution. Do not interpret its throughput or latency as a production service level objective. Zero observed false eligibility in a finite synthetic test does not establish zero clinical risk.
+
+[Raw benchmark JSON](results/benchmark_corrected.json) · [Pair level predictions](results/evaluation_predictions.jsonl) · [Evaluation implementation](evaluation/benchmark.py) · [Label provenance and evidence](docs/ENGINEERING_EVIDENCE.md)
+
+The original smaller benchmark and unsuccessful early experiments are retained for transparency; their scores are not directly comparable to this expanded evaluation.
+
+## Reliability and verification
+
+| Verification | Evidence |
+| --- | --- |
+| Remote GitHub Actions | All four jobs passed at commit [78e425f](https://github.com/Bala-vikram8/clinical-trial-intelligence/actions/runs/49042230602): lint and unit, frontend, integration/security/evaluation, container build and smoke |
+| Local automated test report | [25 passing tests](results/remediation_test_report.txt), including a real MedCPT and cross encoder integration test |
+| Local security verification | [13 passing checks](results/security_verification.json) |
+| Incident and remediation records | [Engineering remediation ledger](docs/INDEPENDENT_REVIEW_REMEDIATION.md) |
+| Reproducible dependencies | [Python lock](requirements.lock) and [frontend lock](frontend/package-lock.json) |
+
+Local test results are committed execution reports; the linked GitHub run is separate remote CI evidence. The audit chain and database trigger make records tamper evident under the tested conditions, not immutable against privileged infrastructure administrators.
+
+## Run locally
+
+Prerequisites: Git, Docker Engine or Docker Desktop with Compose v2, internet access for dependency and model downloads, and sufficient disk space and memory for CPU model inference. No paid LLM API key is required for the deterministic demonstration.
+
 ```bash
+git clone https://github.com/Bala-vikram8/clinical-trial-intelligence.git
+cd clinical-trial-intelligence
+git switch engineering_remediation
 cp .env.example .env
-# For local development only (production startup guard rejects local_jwt & ENABLE_DEV_AUTH=true):
-# Set ENABLE_DEV_AUTH=true in .env
+```
 
+On Windows PowerShell, use `Copy-Item .env.example .env` in place of `cp` if needed. In the copied environment file set `ENABLE_DEV_AUTH=true` for local persona testing only. Keep the stack on a trusted development machine: the current Compose configuration publishes ports, and development persona authentication must not be exposed publicly. Never commit the environment file.
+
+```bash
 docker compose build backend frontend
 docker compose up -d postgres backend frontend
-```
-
-Verify liveness and readiness (waits until `ncbi/MedCPT-Query-Encoder` is warm):
-```bash
 curl -fsS http://127.0.0.1:8000/health/live
 curl -fsS http://127.0.0.1:8000/health/ready
 ```
 
-### 2) Load Real Protocols (MedCPT Embeddings) & Synthetic Patients
+Wait for readiness and model initialization, then load the corpus:
+
 ```bash
-# Ingest 139 real ClinicalTrials.gov v2 studies with MedCPT embeddings + 1,200 synthetic patients
 docker compose run --rm backend python -u scripts/bootstrap_corpus.py
 ```
 
-### 3) Run Linting, Type Checking, Automated Tests (incl. Real MedCPT) & Security Verification
-```bash
-# Python lint, mypy, and full 25-test suite (including live MedCPT + Cross-Encoder integration)
-docker compose exec -T backend sh -c \
-  "ruff check backend tests scripts evaluation && mypy backend/app --ignore-missing-imports --follow-imports=silent && pytest -v"
+Open **http://localhost:3000** for the operations console and **http://localhost:8000/docs** for the API documentation.
 
-# Dual-scope CI quality gate (Isolated Eligibility + Complete Pipeline)
+Select a synthetic patient, run screening, inspect criterion evidence, and use an authorized demonstration persona to exercise the review queue. Inspect the audit and evaluation tabs.
+
+### Reproduce tests and benchmarks
+
+```bash
+docker compose exec -T backend sh -c "ruff check backend tests scripts evaluation && mypy backend/app --ignore-missing-imports --follow-imports=silent && pytest -v"
 docker compose exec -T backend python scripts/run_ci_gate.py
-
-# 13-control live security, RBAC, concurrency, fail-closed, & DB trigger verification
 docker compose exec -T backend python scripts/run_security_verification.py
-
-# Frontend locked install, production build, and strict TypeScript check
-cd frontend && npm ci && npm run build && npm run typecheck
-```
-
-### 4) Reproduce the Separated 7-Configuration Benchmark (Configs A–G)
-```bash
-# Run on expanded 90-vignette / 369-pair independent dataset with live MedCPT & MiniLM
 docker compose exec -T backend python -u scripts/run_benchmarks.py expanded_v2
 ```
 
-### 5) Open the Clinical Operations Console
-Open `http://localhost:3000`, switch between server-validated development personas (`clinician_reviewer`, `coordinator`, `auditor`, `admin`), screen synthetic patients using `hybrid_rrf`, `hybrid_adaptive`, or `hybrid_rerank`, verify `[start:end]` citations, exercise the `Claim -> Approve/Decline` review workflow, verify the tamper-evident audit chain, and inspect Configs A–G metrics.
+Run the test and evaluation commands on a disposable local development stack; they may add fixture data and regenerate results. Preserve original benchmark artifacts when comparing new experiments.
 
----
+For frontend checks:
 
-## 4. Verified Experimental Results (`results/benchmark_corrected.json`)
+```bash
+cd frontend
+npm ci
+npm run typecheck
+npm run build
+```
 
-- **Expanded Independent Evaluation Set**: `90` clinical vignettes, **`369` patient–trial pairs** across **`47` real ClinicalTrials.gov NCT protocols** and all **8 therapeutic domains** (`evaluation/ground_truth/expanded_adjudication_v2.jsonl`).
-- **Provenance Disclosure**: Independently authored directly from raw ClinicalTrials.gov protocol text without importing or executing the eligibility engine (`AI-assisted engineering verification; NOT reviewed by a licensed clinician`). Original 49-pair test results remain preserved in `results/benchmark_test.json`.
+Stop the local services with `docker compose down`.
 
-### Retrieval Evaluation Only (Configs A–E, `n = 90` queries, `146` protocols)
+## Engineering evidence
 
-| Config | Mode | Recall@5 (95% CI) | Recall@10 (95% CI) | P@5 | MRR (95% CI) | Rerank Trigger | P50 / P95 (ms) | RPS |
-| --- | --- | --- | --- | ---: | --- | ---: | ---: | ---: |
-| **A** | BM25 | `0.596` `[0.517, 0.670]` | `0.752` `[0.672, 0.820]` | `0.249` | `0.638` `[0.550, 0.714]` | `0%` | `12.3 / 19.1` | `82.5` |
-| **B** | MedCPT Dense | `0.533` `[0.465, 0.602]` | `0.748` `[0.674, 0.817]` | `0.224` | `0.564` `[0.482, 0.642]` | `0%` | `76.8 / 118.7` | `13.6` |
-| **C** | **Hybrid RRF** *(CPU Default)* | `0.554` `[0.485, 0.620]` | **`0.791`** `[0.724, 0.854]` | `0.233` | `0.651` `[0.565, 0.730]` | `0%` | **`91.1 / 145.2`** | **`11.7`** |
-| **D** | Hybrid + Cross-Encoder | `0.548` `[0.474, 0.617]` | **`0.791`** `[0.724, 0.854]` | `0.229` | **`0.699`** `[0.616, 0.775]` | `100%` | `601.1 / 840.6` | `2.0` |
-| **E** | Hybrid + Adaptive Rerank | `0.557` `[0.485, 0.628]` | **`0.791`** `[0.724, 0.854]` | `0.233` | `0.649` `[0.565, 0.726]` | `64.4%` | `551.1 / 754.0` | `2.6` |
-
-### Eligibility Validation & Complete Pipeline Evaluation (Configs F & G, `n = 369` pairs)
-
-| Config | Scope | Macro F1 (95% CI) | Eligible F1 | False Elig. Rate (95% CI) | FNR on Eligible | Abst. Acc. | Strict Cit. Valid | Coverage | P50 (ms) | RPS |
-| --- | --- | --- | ---: | --- | --- | ---: | --- | ---: | ---: | ---: |
-| **F** | Isolated Deterministic | **`0.889`** `[0.858, 0.915]` | `1.000` (`39/39`) | **`0.000`** (`0/330`, `[0, 1.15%]`) | **`0.000`** (`0/39`) | `0.870` | **`1.000`** (`369/369`) | `1.000` | `2.0` | `229.7` |
-| **G** | Complete Pipeline (Top-10) | **`0.821`** `[0.787, 0.851]` | `1.000` (`39/39`) | **`0.000`** (`0/330`, `[0, 1.15%]`) | **`0.000`** (`0/39`) | `0.856` | **`1.000`** (`209/209`) | `0.732` | `551.3` | `2.6` |
-| *G (Top-5)* | *Cutoff Sensitivity Check* | *`0.669`* | *`0.800` (`26/39`)* | *`0.000` (`0/330`)* | *`0.333` (`13/39` missed)* | *—* | *—* | *`0.542`* | *—* | *—* |
-
----
-
-## 5. Repository Organization & Key Documentation
-
-| Path | Description |
+| Location | Purpose |
 | --- | --- |
-| `backend/` | FastAPI + SQLAlchemy 2.0 + Alembic (`0001..0004`) + pgvector + MedCPT + deterministic AST engine |
-| `frontend/` | Next.js 15 TypeScript clinical operations dashboard (`package-lock.json` locked) |
-| `requirements.lock` | Locked Python runtime & ML dependencies (`117` exact pins) |
-| `evaluation/` & `results/` | Separated A–G benchmark harness, independent ground truth, raw JSON/JSONL outputs, test & security logs |
-| `infra/azure/` | Hardened Azure Container Apps Bicep IaC (Entra ID, Key Vault, Managed Identity, WORM URI) & rollback runbook |
-| `docs/INDEPENDENT_REVIEW_REMEDIATION.md` | Full 10-part remediation ledger for all 12 independent review findings |
-| `docs/ENGINEERING_EVIDENCE.md` | Evaluation methodology, error analysis, license audit, & honest engineering assessment |
-| `docs/DEPLOYMENT_READINESS.md` | Clean Docker verification, persistence, failure recovery, & Azure deployment checklist |
-| `docs/adr/0001..0004` | Architecture Decision Records (including ADR 0004 on Adaptive Reranking & Remediation) |
-| `docs/incidents/INCIDENT_REPORTS.md` | 10 reproduced & fixed clinical/security/infrastructure engineering incidents |
-| `docs/ARCHITECTURE_AND_PIPELINE_GUIDE.md` | 7-stage system architecture, database schema, & technical concept reference |
-| `docs/PROJECT_INTAKE_AND_INTERVIEW_PREP.md` | Project intake, evidence-backed resume bullets, 40 technical questions, & troubleshooting scenarios |
+| [backend/](backend/) | API, data models, retrieval, eligibility engine, review and audit |
+| [frontend/](frontend/) | Interactive operations console |
+| [evaluation/](evaluation/) | Ranking and eligibility evaluation |
+| [tests/](tests/) | Unit, integration, security and regression tests |
+| [results/](results/) | Raw measurements and execution reports |
+| [Architecture guide](docs/ARCHITECTURE_AND_PIPELINE_GUIDE.md) | Design and implementation walkthrough |
+| [Architecture decisions](docs/adr/) | Technical tradeoffs and decisions |
+| [Incident reports](docs/incidents/INCIDENT_REPORTS.md) | Failure reproduction and remediation |
+| [Deployment readiness](docs/DEPLOYMENT_READINESS.md) | Infrastructure requirements and rollback |
+| [Azure infrastructure](infra/azure/) | Bicep configuration and deployment runbook |
+| [Project state](PROJECT_STATE.md) | Implementation and verification ledger |
 
----
+## Deployment and next steps
 
-## 6. Dataset & Model Redistribution Notice
+**Available:** source code, documented local Docker deployment, remote CI evidence, demo screenshots and Azure infrastructure templates.
 
-- **ClinicalTrials.gov Protocols (`data/raw/protocols_raw.json`)**: Publicly available U.S. NLM ClinicalTrials.gov API v2 records; zero private records or patient identifiers.
-- **Synthetic Patients (`data/synthetic_patients/`)**: 100% synthetic profiles generated deterministically (`scripts/generate_synthetic_patients.py`) with zero real PII/PHI.
-- **ML Models (`ncbi/MedCPT-*`, `cross-encoder/ms-marco-MiniLM-L-6-v2`)**: Downloaded dynamically at runtime into an ignored Docker cache volume (`hf_cache`); **no model weights or caches are committed to Git**.
+**Not deployed:** public cloud application, live production identity integration and real clinical workflows.
 
----
+Remaining work: independently adjudicated clinical labels; strict accounting for all missing and unreturned evaluation cases; a complete API load test; improved conditional criterion parsing; and production identity, database privilege, distributed rate limiting and external immutable audit storage verification.
 
-## 7. Deployment Status & Known Limitations
+## Data and responsible use
 
-- **Local Docker Compose**: Verified end-to-end from a clean volume reset (`postgres` + `backend` + `frontend`), `25/25` pytest passing (including live MedCPT), `13/13` security controls passing, and persistence verified across container restarts.
-- **Azure Container Apps**: Hardened Bicep template (`infra/azure/container-apps.bicep`) and production checklist (`docs/DEPLOYMENT_READINESS.md`) are ready; **paid cloud deployment has not been executed** pending user authorization and Azure credentials.
-- **Remaining Limitations**:
-  1. Expanded 369-pair evaluation labels are independently authored with AI-assisted verification and have not been signed off by a licensed clinician.
-  2. `24/369` isolated pairs show conservative regex disqualifier firing on complex conditional free-text exclusions; context-aware conditional clause scoping is the top parser follow-up.
-  3. PostgreSQL append-only triggers provide tamper-evident storage, not legal WORM immutability until external WORM replication (e.g., Azure Immutable Blob) is connected.
-  4. On CPU, Cross-Encoder reranking adds `~510 ms` P50 over Hybrid RRF (`601 ms` vs `91 ms`), so Hybrid RRF is recommended for CPU Top-10 screening unless GPU/ONNX acceleration is enabled.
-  5. Security engineering controls do not constitute HIPAA compliance or regulatory clearance.
+Trial data originates from [ClinicalTrials.gov API v2](https://clinicaltrials.gov/data-api/api). Patient profiles are synthetic. Model weights are downloaded at runtime and are not committed. Review upstream data and model usage terms before redistribution or commercial use. This portfolio implementation demonstrates engineering design and evaluation, not medical advice or eligibility determination for actual patients.
